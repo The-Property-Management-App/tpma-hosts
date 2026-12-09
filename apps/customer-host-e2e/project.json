@@ -1,0 +1,11 @@
+{
+  "name": "customer-host-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/customer-host-e2e/src",
+  "implicitDependencies": [
+    "customer-host"
+  ],
+  "// targets": "to see all targets run: nx show project customer-host-e2e --web",
+  "targets": {}
+}
