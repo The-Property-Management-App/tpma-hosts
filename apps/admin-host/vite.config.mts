@@ -1,12 +1,12 @@
 /// <reference types="vitest" />
 import { defineConfig } from 'vite';
 import angular from '@analogjs/vite-plugin-angular';
-import viteTsConfigPaths from 'vite-tsconfig-paths';
 
 export default defineConfig(() => ({
-  root: __dirname,
+  root: import.meta.dirname,
   cacheDir: '../../node_modules/.vite/apps/admin-host',
-  plugins: [angular(), viteTsConfigPaths()],
+  plugins: [angular()],
+  resolve: { tsconfigPaths: true },
   test: {
     name: 'admin-host',
     globals: true,
