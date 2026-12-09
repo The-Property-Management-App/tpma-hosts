@@ -1,3 +1,4 @@
 {
-	"admin-host": "http://localhost:4300/remoteEntry.json"
+	"admin-host": "http://localhost:4300/remoteEntry.json",
+  "property-catalog": "http://localhost:4201/remoteEntry.json"
 }

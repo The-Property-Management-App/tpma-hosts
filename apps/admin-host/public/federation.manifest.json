@@ -1,3 +1,4 @@
 {
-	"customer-host": "http://localhost:4200/remoteEntry.json"
+	"customer-host": "http://localhost:4200/remoteEntry.json",
+  "property-ops": "http://localhost:4301/remoteEntry.json"
 }
