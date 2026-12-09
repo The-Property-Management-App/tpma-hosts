@@ -11,9 +11,13 @@
   "targets": {
     "build": {
       "executor": "@angular-architects/native-federation:build",
+      "defaultConfiguration": "production",
       "options": {
         "cacheExternalArtifacts": true,
-        "tsConfig": "apps/admin-host/tsconfig.federation.json"
+        "tsConfig": "apps/admin-host/tsconfig.federation.json",
+        "styles": [
+          "apps/admin-host/src/material-theme.scss"
+        ]
       },
       "configurations": {
         "production": {
@@ -23,8 +27,7 @@
           "target": "admin-host:esbuild:development",
           "dev": true
         }
-      },
-      "defaultConfiguration": "production"
+      }
     },
     "serve": {
       "executor": "@angular-architects/native-federation:build",
@@ -77,7 +80,8 @@
           }
         ],
         "styles": [
-          "apps/admin-host/src/styles.css"
+          "apps/admin-host/src/styles.css",
+          "apps/admin-host/src/material-theme.scss"
         ],
         "polyfills": [
           "es-module-shims"

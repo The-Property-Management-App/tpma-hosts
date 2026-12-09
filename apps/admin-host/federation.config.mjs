@@ -16,6 +16,7 @@ export default withNativeFederation({
     'rxjs/fetch',
     'rxjs/testing',
     'rxjs/webSocket',
+    /\/schematics/,
   ],
 
   // Please read our docs about configuring native federation:
