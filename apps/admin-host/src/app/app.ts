@@ -6,8 +6,15 @@ import { MatButton } from "@angular/material/button";
 @Component({
   imports: [RouterModule, MatButton],
   selector: 'tpma-root',
-  templateUrl: './app.html',
-  styleUrl: './app.css',
+  template: `
+    @if (auth.user(); as u) {
+      <span>{{ u.name ?? u.email }}</span>
+      <button type="button" (click)="auth.logout()">Log out</button>
+    } @else {
+      <button mat-flat-button type="button" (click)="auth.login()">Log in</button>
+    }
+    <router-outlet></router-outlet>
+  `
 })
 export class App {
   protected title = 'admin-host';
