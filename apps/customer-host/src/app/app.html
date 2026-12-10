@@ -1,1 +1,7 @@
+@if (auth.user(); as u) {
+  <span>{{ u.name ?? u.email }}</span>
+  <button type="button" (click)="auth.logout()">Log out</button>
+} @else {
+  <button type="button" (click)="auth.login()">Log in</button>
+}
 <router-outlet></router-outlet>
