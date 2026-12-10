@@ -1,7 +1,8 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { appRoutes } from './app.routes';
-import { provideTpmaAuth, keycloakClaimsMapper } from '@tpma/auth'
+import { provideTpmaAuth, keycloakClaimsMapper, tpmaAuthInterceptor } from '@tpma/auth'
+import { provideHttpClient, withInterceptors } from "@angular/common/http";
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -11,6 +12,9 @@ export const appConfig: ApplicationConfig = {
       authority: 'http://localhost:8080/realms/tpma',
       clientId: 'tpma-admin-host',
       mapper: keycloakClaimsMapper,
+      secureRoutes: ['http://localhost:3000/'],
+      graphqlUrl: 'http://localhost:3000/graphql'
     }),
+    provideHttpClient(withInterceptors([tpmaAuthInterceptor()])),
   ]
 };
