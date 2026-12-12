@@ -31,6 +31,9 @@
       @if (auth.hasEntitlement('reports:read')) {
         <a mat-button routerLink="/ops/reports" routerLinkActive="font-bold">Reports</a>
       }
+      @if (auth.hasEntitlement('flags:manage')) {
+        <a mat-button routerLink="/ops/flags">Flags</a>
+      }
     </nav>
   </div>
 
