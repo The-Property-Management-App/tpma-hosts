@@ -74,6 +74,7 @@
           }
         ],
         "styles": [
+          "node_modules/@tpma/ui/styles/themes.css",
           "apps/admin-host/src/styles.css",
           "apps/admin-host/src/material-theme.scss"
         ],

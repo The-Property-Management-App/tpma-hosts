@@ -1,0 +1,49 @@
+<mat-toolbar color="primary" class="flex items-center justify-between gap-4">
+  <div class="flex items-center gap-4">
+    <a routerLink="/ops" class="text-lg font-semibold text-inherit no-underline">TPMA Admin</a>
+
+    @if (auth.user(); as u) {
+      @if (u.orgs.length > 1) {
+        <mat-select
+          aria-label="Active organization"
+          class="w-40 text-sm"
+          [value]="theme.activeOrg()"
+          (selectionChange)="theme.setOrg($event.value)"
+        >
+          @for (org of u.orgs; track org) {
+            <mat-option [value]="org">{{ org }}</mat-option>
+          }
+        </mat-select>
+      } @else if (theme.activeOrg(); as org) {
+        <mat-chip>{{ org }}</mat-chip>
+      }
+    }
+
+    <nav class="flex items-center gap-2">
+      @if (auth.hasEntitlement('property:read')) {
+        <a mat-button routerLink="/ops" routerLinkActive="font-bold" [routerLinkActiveOptions]="{ exact: true }">
+          Ops
+        </a>
+      }
+      @if (auth.hasEntitlement('maintenance:update')) {
+        <a mat-button routerLink="/ops/maintenance" routerLinkActive="font-bold">Maintenance</a>
+      }
+      @if (auth.hasEntitlement('reports:read')) {
+        <a mat-button routerLink="/ops/reports" routerLinkActive="font-bold">Reports</a>
+      }
+    </nav>
+  </div>
+
+  <div class="flex items-center gap-3">
+    @if (auth.user(); as u) {
+      <span class="text-sm">{{ u.name ?? u.email }}</span>
+      <button mat-stroked-button type="button" (click)="auth.logout()">Log out</button>
+    } @else {
+      <button mat-flat-button type="button" (click)="auth.login()">Log in</button>
+    }
+  </div>
+</mat-toolbar>
+
+<main class="max-w-6xl mx-auto p-6">
+  <router-outlet />
+</main>
