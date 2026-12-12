@@ -6,7 +6,6 @@ export const appRoutes: Route[] = [
   { path: '', pathMatch: 'full', redirectTo: 'catalog' },
   {
     path: 'catalog',
-    canActivate: [authGuard],
     loadChildren: () =>
       loadRemoteModule('property-catalog', './Routes').then((m) => m.appRoutes),
   },

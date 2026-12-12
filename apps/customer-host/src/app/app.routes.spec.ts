@@ -30,10 +30,6 @@ describe('appRoutes', () => {
       expect(byPath('')).toEqual({ path: '', pathMatch: 'full', redirectTo: 'catalog' });
     });
 
-    it('should guard catalog with authGuard only', () => {
-      expect(byPath('catalog')?.canActivate).toEqual([authGuard]);
-    });
-
     it('should load catalog children from the property-catalog remote', async () => {
       const children = await (byPath('catalog')?.loadChildren as () => Promise<Route[]>)();
       expect(loadRemoteModule).toHaveBeenCalledWith('property-catalog', './Routes');
@@ -84,16 +80,6 @@ describe('appRoutes', () => {
       await harness.navigateByUrl('/');
 
       expect(TestBed.inject(Router).url).toBe('/catalog');
-    });
-
-    it('should block catalog and start login when signed out', async () => {
-      const harness = await RouterTestingHarness.create();
-
-      await harness.navigateByUrl('/catalog');
-
-      expect(auth.login).toHaveBeenCalledTimes(1);
-      expect(TestBed.inject(Router).url).toBe('/');
-      expect(harness.routeNativeElement?.textContent ?? '').not.toContain('remote catalog works');
     });
 
     it('should render the forbidden page without signing in', async () => {
