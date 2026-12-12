@@ -10,3 +10,4 @@ services:
     volumes:
       - ./realm:/opt/keycloak/data/import
       - ./h2-backup:/opt/keycloak/data/h2
+      - ./themes:/opt/keycloak/themes
