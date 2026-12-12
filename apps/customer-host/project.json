@@ -71,6 +71,7 @@
           }
         ],
         "styles": [
+          "node_modules/@tpma/ui/styles/themes.css",
           "apps/customer-host/src/styles.css"
         ],
         "polyfills": [

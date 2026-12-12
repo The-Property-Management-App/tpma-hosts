@@ -2,13 +2,17 @@ import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, RouterOutlet } from '@angular/router';
 import { By } from '@angular/platform-browser';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatSelectHarness } from '@angular/material/select/testing';
 import { AuthService, TpmaUser } from '@tpma/auth';
+import { OrgThemeService } from '@tpma/ui';
 import { App } from './app';
 
 describe('App', () => {
   let component: App;
   let fixture: ComponentFixture<App>;
   let element: HTMLElement;
+  let theme: OrgThemeService;
   let user: WritableSignal<TpmaUser | null>;
   let entitlements: WritableSignal<ReadonlySet<string>>;
   let auth: {
@@ -21,8 +25,17 @@ describe('App', () => {
   const alice: TpmaUser = { sub: 'u-1', name: 'Alice', email: 'alice@example.com', roles: ['MANAGER'], orgs: [] };
 
   const buttons = () => Array.from(element.querySelectorAll<HTMLButtonElement>('button'));
+  const buttonText = () => buttons().map((b) => b.textContent?.trim());
   const buttonByText = (text: string) => buttons().find((b) => b.textContent?.trim() === text);
-  const userLabel = () => element.querySelector('nav > span');
+  const userLabel = () => element.querySelector('span.text-sm');
+  const brand = () => element.querySelector<HTMLAnchorElement>('mat-toolbar > div > a');
+  const chip = () => element.querySelector('mat-chip');
+  const orgSelect = () => element.querySelector('mat-select');
+  const openOrgOptions = async () => {
+    const select = await TestbedHarnessEnvironment.loader(fixture).getHarness(MatSelectHarness);
+    await select.open();
+    return { select, options: Array.from(document.querySelectorAll<HTMLElement>('mat-option')) };
+  };
   const links = () =>
     Array.from(element.querySelectorAll<HTMLAnchorElement>('nav a')).map((a) => [
       a.textContent?.trim(),
@@ -57,25 +70,36 @@ describe('App', () => {
       providers: [provideRouter([]), { provide: AuthService, useValue: auth }],
     }).compileComponents();
 
+    theme = TestBed.inject(OrgThemeService);
     fixture = TestBed.createComponent(App);
     component = fixture.componentInstance;
     element = fixture.nativeElement;
     await render();
   });
 
+  afterEach(() => {
+    delete document.documentElement.dataset['org'];
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  // Known issue: the template has no <router-outlet>, so routed views (ops,
-  // forbidden) never render in the shell. Flip to `it` once an outlet is added.
-  it.fails('should render a router outlet', () => {
-    expect(fixture.debugElement.query(By.directive(RouterOutlet))).toBeTruthy();
+  it('should render a router outlet inside main', () => {
+    const outlet = fixture.debugElement.query(By.directive(RouterOutlet));
+    expect(outlet).toBeTruthy();
+    expect(outlet.nativeElement.parentElement?.tagName).toBe('MAIN');
+  });
+
+  it('should render a toolbar with a brand link to /ops', () => {
+    expect(element.querySelector('mat-toolbar')).toBeTruthy();
+    expect(brand()?.textContent?.trim()).toBe('TPMA Admin');
+    expect(brand()?.getAttribute('href')).toBe('/ops');
   });
 
   describe('when signed out', () => {
     it('should render only a log in button', () => {
-      expect(buttons().map((b) => b.textContent?.trim())).toEqual(['Log in']);
+      expect(buttonText()).toEqual(['Log in']);
       expect(userLabel()).toBeNull();
     });
 
@@ -88,13 +112,28 @@ describe('App', () => {
       expect(auth.login).toHaveBeenCalledTimes(1);
       expect(auth.logout).not.toHaveBeenCalled();
     });
+
+    it('should not render any org control', () => {
+      expect(chip()).toBeNull();
+      expect(orgSelect()).toBeNull();
+    });
+
+    it('should clear the active org', () => {
+      expect(theme.activeOrg()).toBeNull();
+      expect(document.documentElement.dataset['org']).toBeUndefined();
+    });
   });
 
   describe('when signed in', () => {
     it('should render the user name and a log out button', async () => {
       await setUser(alice);
       expect(userLabel()?.textContent?.trim()).toBe('Alice');
-      expect(buttons().map((b) => b.textContent?.trim())).toEqual(['Log out']);
+      expect(buttonText()).toEqual(['Log out']);
+    });
+
+    it('should style the log out button as a material stroked button', async () => {
+      await setUser(alice);
+      expect(buttonByText('Log out')?.hasAttribute('mat-stroked-button')).toBe(true);
     });
 
     it('should fall back to the email when the user has no name', async () => {
@@ -112,7 +151,70 @@ describe('App', () => {
     it('should switch back to the log in button when the user is cleared', async () => {
       await setUser(alice);
       await setUser(null);
-      expect(buttons().map((b) => b.textContent?.trim())).toEqual(['Log in']);
+      expect(buttonText()).toEqual(['Log in']);
+      expect(userLabel()).toBeNull();
+    });
+  });
+
+  describe('org switcher', () => {
+    it('should render no org control when the user has no orgs', async () => {
+      await setUser(alice);
+      expect(chip()).toBeNull();
+      expect(orgSelect()).toBeNull();
+      expect(theme.activeOrg()).toBeNull();
+    });
+
+    it('should show a chip for a single org and make it active', async () => {
+      await setUser({ ...alice, orgs: ['acme'] });
+      expect(chip()?.textContent?.trim()).toBe('acme');
+      expect(orgSelect()).toBeNull();
+      expect(theme.activeOrg()).toBe('acme');
+      expect(document.documentElement.dataset['org']).toBe('acme');
+    });
+
+    it('should show a select for multiple orgs and default to the first', async () => {
+      await setUser({ ...alice, orgs: ['acme', 'globex'] });
+      expect(chip()).toBeNull();
+      expect(orgSelect()?.getAttribute('aria-label')).toBe('Active organization');
+      expect(theme.activeOrg()).toBe('acme');
+
+      const select = await TestbedHarnessEnvironment.loader(fixture).getHarness(MatSelectHarness);
+      expect(await select.getValueText()).toBe('acme');
+    });
+
+    it('should list every org as an option', async () => {
+      await setUser({ ...alice, orgs: ['acme', 'globex', 'initech'] });
+      const { options } = await openOrgOptions();
+      expect(options.map((o) => o.textContent?.trim())).toEqual(['acme', 'globex', 'initech']);
+    });
+
+    it('should set the active org when another org is selected', async () => {
+      await setUser({ ...alice, orgs: ['acme', 'globex'] });
+      const setOrg = vi.spyOn(theme, 'setOrg');
+      const { select, options } = await openOrgOptions();
+
+      options.find((o) => o.textContent?.trim() === 'globex')?.click();
+      await render();
+
+      expect(setOrg).toHaveBeenCalledWith('globex');
+      expect(theme.activeOrg()).toBe('globex');
+      expect(document.documentElement.dataset['org']).toBe('globex');
+      expect(await select.getValueText()).toBe('globex');
+    });
+
+    it('should follow the user when orgs change', async () => {
+      await setUser({ ...alice, orgs: ['acme'] });
+      await setUser({ ...alice, orgs: ['globex'] });
+      expect(theme.activeOrg()).toBe('globex');
+      expect(chip()?.textContent?.trim()).toBe('globex');
+    });
+
+    it('should clear the active org and its control when the user signs out', async () => {
+      await setUser({ ...alice, orgs: ['acme'] });
+      await setUser(null);
+      expect(theme.activeOrg()).toBeNull();
+      expect(document.documentElement.dataset['org']).toBeUndefined();
+      expect(chip()).toBeNull();
     });
   });
 
@@ -138,6 +240,12 @@ describe('App', () => {
     it('should show every link with the wildcard entitlement', async () => {
       await grant('*');
       expect(links().map(([text]) => text)).toEqual(['Ops', 'Maintenance', 'Reports']);
+    });
+
+    it('should style nav links as material buttons', async () => {
+      await grant('*');
+      const anchors = Array.from(element.querySelectorAll('nav a'));
+      expect(anchors.every((a) => a.hasAttribute('mat-button'))).toBe(true);
     });
 
     it('should ignore unrelated entitlements', async () => {

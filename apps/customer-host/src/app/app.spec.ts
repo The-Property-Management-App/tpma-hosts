@@ -3,12 +3,14 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, RouterOutlet } from '@angular/router';
 import { By } from '@angular/platform-browser';
 import { AuthService, TpmaUser } from '@tpma/auth';
+import { OrgThemeService, TpmaBadge, TpmaButton } from '@tpma/ui';
 import { App } from './app';
 
 describe('App', () => {
   let component: App;
   let fixture: ComponentFixture<App>;
   let element: HTMLElement;
+  let theme: OrgThemeService;
   let user: WritableSignal<TpmaUser | null>;
   let entitlements: WritableSignal<ReadonlySet<string>>;
   let auth: {
@@ -21,7 +23,11 @@ describe('App', () => {
   const alice: TpmaUser = { sub: 'u-1', name: 'Alice', email: 'alice@example.com', roles: ['RESIDENT'], orgs: [] };
 
   const buttons = () => Array.from(element.querySelectorAll<HTMLButtonElement>('button'));
+  const buttonText = () => buttons().map((b) => b.textContent?.trim());
   const buttonByText = (text: string) => buttons().find((b) => b.textContent?.trim() === text);
+  const userLabel = () => element.querySelector('span.text-sm');
+  const brand = () => element.querySelector<HTMLAnchorElement>('header a');
+  const badge = () => fixture.debugElement.query(By.directive(TpmaBadge));
   const links = () =>
     Array.from(element.querySelectorAll<HTMLAnchorElement>('nav a')).map((a) => [
       a.textContent?.trim(),
@@ -56,26 +62,43 @@ describe('App', () => {
       providers: [provideRouter([]), { provide: AuthService, useValue: auth }],
     }).compileComponents();
 
+    theme = TestBed.inject(OrgThemeService);
     fixture = TestBed.createComponent(App);
     component = fixture.componentInstance;
     element = fixture.nativeElement;
     await render();
   });
 
+  afterEach(() => {
+    delete document.documentElement.dataset['org'];
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  // Known issue: the template has no <router-outlet>, so routed views (catalog,
-  // forbidden) never render in the shell. Flip to `it` once an outlet is added.
-  it.fails('should render a router outlet', () => {
-    expect(fixture.debugElement.query(By.directive(RouterOutlet))).toBeTruthy();
+  it('should render a router outlet inside main', () => {
+    const outlet = fixture.debugElement.query(By.directive(RouterOutlet));
+    expect(outlet).toBeTruthy();
+    expect(outlet.nativeElement.parentElement?.tagName).toBe('MAIN');
+  });
+
+  it('should render a brand link to /catalog', () => {
+    expect(brand()?.textContent?.trim()).toBe('TPMA');
+    expect(brand()?.getAttribute('href')).toBe('/catalog');
   });
 
   describe('when signed out', () => {
     it('should render only a log in button', () => {
-      expect(buttons().map((b) => b.textContent?.trim())).toEqual(['Log in']);
-      expect(element.querySelector('span')).toBeNull();
+      expect(buttonText()).toEqual(['Log in']);
+      expect(userLabel()).toBeNull();
+    });
+
+    it('should style the log in button as a primary tpma button', () => {
+      const button = fixture.debugElement.query(By.directive(TpmaButton));
+      expect(button.injector.get(TpmaButton).variant()).toBe('primary');
+      expect(button.nativeElement.classList).toContain('tpma-btn');
+      expect(button.nativeElement.getAttribute('data-variant')).toBe('primary');
     });
 
     it('should call auth.login() when log in is clicked', () => {
@@ -83,18 +106,31 @@ describe('App', () => {
       expect(auth.login).toHaveBeenCalledTimes(1);
       expect(auth.logout).not.toHaveBeenCalled();
     });
+
+    it('should not render an org badge and clear the active org', () => {
+      expect(badge()).toBeNull();
+      expect(theme.activeOrg()).toBeNull();
+      expect(document.documentElement.dataset['org']).toBeUndefined();
+    });
   });
 
   describe('when signed in', () => {
     it('should render the user name and a log out button', async () => {
       await setUser(alice);
-      expect(element.querySelector('span')?.textContent?.trim()).toBe('Alice');
-      expect(buttons().map((b) => b.textContent?.trim())).toEqual(['Log out']);
+      expect(userLabel()?.textContent?.trim()).toBe('Alice');
+      expect(buttonText()).toEqual(['Log out']);
+    });
+
+    it('should style the log out button as a secondary tpma button', async () => {
+      await setUser(alice);
+      const button = buttonByText('Log out');
+      expect(button?.classList).toContain('tpma-btn');
+      expect(button?.getAttribute('data-variant')).toBe('secondary');
     });
 
     it('should fall back to the email when the user has no name', async () => {
       await setUser({ ...alice, name: undefined });
-      expect(element.querySelector('span')?.textContent?.trim()).toBe('alice@example.com');
+      expect(userLabel()?.textContent?.trim()).toBe('alice@example.com');
     });
 
     it('should call auth.logout() when log out is clicked', async () => {
@@ -107,7 +143,46 @@ describe('App', () => {
     it('should switch back to the log in button when the user is cleared', async () => {
       await setUser(alice);
       await setUser(null);
-      expect(buttons().map((b) => b.textContent?.trim())).toEqual(['Log in']);
+      expect(buttonText()).toEqual(['Log in']);
+      expect(userLabel()).toBeNull();
+    });
+  });
+
+  describe('org badge', () => {
+    it('should not render a badge when the user has no orgs', async () => {
+      await setUser(alice);
+      expect(badge()).toBeNull();
+      expect(theme.activeOrg()).toBeNull();
+    });
+
+    it('should render the org in a primary badge and make it active', async () => {
+      await setUser({ ...alice, orgs: ['acme'] });
+      expect(badge().nativeElement.textContent.trim()).toBe('acme');
+      expect(badge().componentInstance.variant()).toBe('primary');
+      expect(theme.activeOrg()).toBe('acme');
+      expect(document.documentElement.dataset['org']).toBe('acme');
+    });
+
+    it('should use the first org when the user has several', async () => {
+      await setUser({ ...alice, orgs: ['acme', 'globex'] });
+      expect(fixture.debugElement.queryAll(By.directive(TpmaBadge))).toHaveLength(1);
+      expect(badge().nativeElement.textContent.trim()).toBe('acme');
+      expect(theme.activeOrg()).toBe('acme');
+    });
+
+    it('should follow the user when orgs change', async () => {
+      await setUser({ ...alice, orgs: ['acme'] });
+      await setUser({ ...alice, orgs: ['globex'] });
+      expect(badge().nativeElement.textContent.trim()).toBe('globex');
+      expect(theme.activeOrg()).toBe('globex');
+    });
+
+    it('should clear the badge and active org when the user signs out', async () => {
+      await setUser({ ...alice, orgs: ['acme'] });
+      await setUser(null);
+      expect(badge()).toBeNull();
+      expect(theme.activeOrg()).toBeNull();
+      expect(document.documentElement.dataset['org']).toBeUndefined();
     });
   });
 
