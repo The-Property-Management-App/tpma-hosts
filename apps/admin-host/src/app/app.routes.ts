@@ -1,14 +1,12 @@
 import { Route } from '@angular/router';
-import { SignIn } from './sign-in/sign-in';
 import { loadRemoteModule } from '@angular-architects/native-federation'
-import { authGuard, roleGuard, entitlementGuard } from "@tpma/auth";
+import { authGuard } from "@tpma/auth";
 
 export const appRoutes: Route[] = [
-  { path: 'sign-in', component: SignIn },
-  { path: '', pathMatch: 'full', redirectTo: 'sign-in' },
+  { path: '', pathMatch: 'full', redirectTo: 'ops' },
   {
     path: 'ops',
-    canActivate: [authGuard, entitlementGuard('payment:create')],
+    canActivate: [authGuard],
     loadChildren: () =>
       loadRemoteModule('property-ops', './Routes').then((m) => m.appRoutes),
   },

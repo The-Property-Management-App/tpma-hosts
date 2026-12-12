@@ -56,7 +56,7 @@
     "@angular/material": "~22.2.0",
     "@angular/platform-browser": "~22.2.0",
     "@angular/router": "~22.2.0",
-    "@tpma/auth": "^0.3.0",
+    "@tpma/auth": "^0.4.0",
     "angular-auth-oidc-client": "^22.0.3",
     "es-module-shims": "^2.8.0",
     "rxjs": "~7.8.0"

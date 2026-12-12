@@ -1,11 +1,9 @@
 import { Route } from '@angular/router';
-import { SignIn } from './sign-in/sign-in';
 import { loadRemoteModule } from '@angular-architects/native-federation'
 import {authGuard} from "@tpma/auth";
 
 export const appRoutes: Route[] = [
-  { path: 'sign-in', component: SignIn },
-  { path: '', pathMatch: 'full', redirectTo: 'sign-in' },
+  { path: '', pathMatch: 'full', redirectTo: 'catalog' },
   {
     path: 'catalog',
     canActivate: [authGuard],
