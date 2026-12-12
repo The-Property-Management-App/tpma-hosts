@@ -6,6 +6,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '@tpma/auth';
 import { OrgThemeService } from '@tpma/ui';
+import { FeatureFlagsService } from '@tpma/flags';
 
 @Component({
   selector: 'tpma-root',
@@ -23,11 +24,15 @@ import { OrgThemeService } from '@tpma/ui';
 export class App {
   protected readonly auth = inject(AuthService);
   protected readonly theme = inject(OrgThemeService);
+  private readonly flags = inject(FeatureFlagsService);
 
   constructor() {
     effect(() => {
       const orgs = this.auth.user()?.orgs ?? [];
       this.theme.setOrg(orgs[0] ?? null);
+    });
+    effect(() => {
+      this.flags.connectOrg(this.theme.activeOrg());
     });
   }
 }

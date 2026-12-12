@@ -5,6 +5,7 @@ import { By } from '@angular/platform-browser';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { MatSelectHarness } from '@angular/material/select/testing';
 import { AuthService, TpmaUser } from '@tpma/auth';
+import { FeatureFlagsService } from '@tpma/flags';
 import { OrgThemeService } from '@tpma/ui';
 import { App } from './app';
 
@@ -21,6 +22,7 @@ describe('App', () => {
     logout: ReturnType<typeof vi.fn>;
     hasEntitlement: (e: string) => boolean;
   };
+  let flags: { connectOrg: ReturnType<typeof vi.fn> };
 
   const alice: TpmaUser = { sub: 'u-1', name: 'Alice', email: 'alice@example.com', roles: ['MANAGER'], orgs: [] };
 
@@ -65,9 +67,16 @@ describe('App', () => {
       hasEntitlement: (e) => entitlements().has('*') || entitlements().has(e),
     };
 
+    // Stubbed so signing in with an org doesn't open real HTTP/websocket connections.
+    flags = { connectOrg: vi.fn() };
+
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([]), { provide: AuthService, useValue: auth }],
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: auth },
+        { provide: FeatureFlagsService, useValue: flags },
+      ],
     }).compileComponents();
 
     theme = TestBed.inject(OrgThemeService);
@@ -227,19 +236,20 @@ describe('App', () => {
       ['property:read', 'Ops', '/ops'],
       ['maintenance:update', 'Maintenance', '/ops/maintenance'],
       ['reports:read', 'Reports', '/ops/reports'],
+      ['flags:manage', 'Flags', '/ops/flags'],
     ])('should show only the link gated by %s', async (entitlement, text, href) => {
       await grant(entitlement);
       expect(links()).toEqual([[text, href]]);
     });
 
     it('should show every link with all entitlements, in order', async () => {
-      await grant('property:read', 'maintenance:update', 'reports:read');
-      expect(links().map(([text]) => text)).toEqual(['Ops', 'Maintenance', 'Reports']);
+      await grant('property:read', 'maintenance:update', 'reports:read', 'flags:manage');
+      expect(links().map(([text]) => text)).toEqual(['Ops', 'Maintenance', 'Reports', 'Flags']);
     });
 
     it('should show every link with the wildcard entitlement', async () => {
       await grant('*');
-      expect(links().map(([text]) => text)).toEqual(['Ops', 'Maintenance', 'Reports']);
+      expect(links().map(([text]) => text)).toEqual(['Ops', 'Maintenance', 'Reports', 'Flags']);
     });
 
     it('should style nav links as material buttons', async () => {
@@ -257,6 +267,78 @@ describe('App', () => {
       await grant('*');
       await grant();
       expect(links()).toEqual([]);
+    });
+
+    it('should not show the Flags link for read-only manager entitlements', async () => {
+      await grant('property:read', 'reports:read');
+      expect(links().map(([text]) => text)).toEqual(['Ops', 'Reports']);
+    });
+
+    // The Flags link, unlike the others, has no routerLinkActive, so it is never
+    // highlighted. Recorded as current behavior.
+    it('should not mark the Flags link with routerLinkActive', async () => {
+      await grant('*');
+      const flagsLink = Array.from(element.querySelectorAll('nav a')).find(
+        (a) => a.textContent?.trim() === 'Flags',
+      );
+      expect(flagsLink?.hasAttribute('routerLinkActive')).toBe(false);
+    });
+  });
+
+  describe('feature flags connection', () => {
+    const connectedOrgs = () => flags.connectOrg.mock.calls.map(([org]) => org);
+
+    it('should connect with null when signed out', () => {
+      expect(connectedOrgs()).toEqual([null]);
+    });
+
+    it('should connect to the active org when the user signs in', async () => {
+      await setUser({ ...alice, orgs: ['acme'] });
+      expect(flags.connectOrg).toHaveBeenLastCalledWith('acme');
+    });
+
+    it('should stay on null when the signed-in user has no orgs', async () => {
+      await setUser(alice);
+      expect(connectedOrgs().every((org) => org === null)).toBe(true);
+    });
+
+    it('should connect to the first org when the user has several', async () => {
+      await setUser({ ...alice, orgs: ['acme', 'globex'] });
+      expect(flags.connectOrg).toHaveBeenLastCalledWith('acme');
+      expect(connectedOrgs()).not.toContain('globex');
+    });
+
+    it('should reconnect when another org is picked in the switcher', async () => {
+      await setUser({ ...alice, orgs: ['acme', 'globex'] });
+      const { options } = await openOrgOptions();
+
+      options.find((o) => o.textContent?.trim() === 'globex')?.click();
+      await render();
+
+      expect(flags.connectOrg).toHaveBeenLastCalledWith('globex');
+    });
+
+    it('should reconnect when the org is changed through the theme service', async () => {
+      await setUser({ ...alice, orgs: ['acme'] });
+      theme.setOrg('initech');
+      await render();
+      expect(flags.connectOrg).toHaveBeenLastCalledWith('initech');
+    });
+
+    it('should connect with null again when the user signs out', async () => {
+      await setUser({ ...alice, orgs: ['acme'] });
+      await setUser(null);
+      expect(flags.connectOrg).toHaveBeenLastCalledWith(null);
+    });
+
+    it('should not reconnect when the active org is unchanged', async () => {
+      await setUser({ ...alice, orgs: ['acme'] });
+      const calls = flags.connectOrg.mock.calls.length;
+
+      await setUser({ ...alice, name: 'Alice B', orgs: ['acme'] });
+      await grant('*');
+
+      expect(flags.connectOrg).toHaveBeenCalledTimes(calls);
     });
   });
 });

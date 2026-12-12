@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, RouterOutlet } from '@angular/router';
 import { By } from '@angular/platform-browser';
 import { AuthService, TpmaUser } from '@tpma/auth';
+import { FeatureFlagsService } from '@tpma/flags';
 import { OrgThemeService, TpmaBadge, TpmaButton } from '@tpma/ui';
 import { App } from './app';
 
@@ -19,6 +20,7 @@ describe('App', () => {
     logout: ReturnType<typeof vi.fn>;
     hasEntitlement: (e: string) => boolean;
   };
+  let flags: { connectOrg: ReturnType<typeof vi.fn> };
 
   const alice: TpmaUser = { sub: 'u-1', name: 'Alice', email: 'alice@example.com', roles: ['RESIDENT'], orgs: [] };
 
@@ -57,9 +59,16 @@ describe('App', () => {
       hasEntitlement: (e) => entitlements().has('*') || entitlements().has(e),
     };
 
+    // Stubbed so signing in with an org doesn't open real HTTP/websocket connections.
+    flags = { connectOrg: vi.fn() };
+
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([]), { provide: AuthService, useValue: auth }],
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: auth },
+        { provide: FeatureFlagsService, useValue: flags },
+      ],
     }).compileComponents();
 
     theme = TestBed.inject(OrgThemeService);
@@ -226,6 +235,64 @@ describe('App', () => {
       await grant('lease:read', 'statement:read');
       await grant();
       expect(links().map(([text]) => text)).toEqual(['Catalog']);
+    });
+
+    it('should not add a Flags link, even with the wildcard entitlement', async () => {
+      await grant('*', 'flags:manage');
+      expect(links().map(([text]) => text)).not.toContain('Flags');
+    });
+  });
+
+  describe('feature flags connection', () => {
+    const connectedOrgs = () => flags.connectOrg.mock.calls.map(([org]) => org);
+
+    it('should connect with null when signed out', () => {
+      expect(connectedOrgs()).toEqual([null]);
+    });
+
+    it('should connect to the active org when the user signs in', async () => {
+      await setUser({ ...alice, orgs: ['acme'] });
+      expect(flags.connectOrg).toHaveBeenLastCalledWith('acme');
+    });
+
+    it('should stay on null when the signed-in user has no orgs', async () => {
+      await setUser(alice);
+      expect(connectedOrgs().every((org) => org === null)).toBe(true);
+    });
+
+    it('should connect to the first org when the user has several', async () => {
+      await setUser({ ...alice, orgs: ['acme', 'globex'] });
+      expect(flags.connectOrg).toHaveBeenLastCalledWith('acme');
+      expect(connectedOrgs()).not.toContain('globex');
+    });
+
+    it('should reconnect when the user\'s org changes', async () => {
+      await setUser({ ...alice, orgs: ['acme'] });
+      await setUser({ ...alice, orgs: ['globex'] });
+      expect(flags.connectOrg).toHaveBeenLastCalledWith('globex');
+    });
+
+    it('should reconnect when the org is changed through the theme service', async () => {
+      await setUser({ ...alice, orgs: ['acme'] });
+      theme.setOrg('initech');
+      await render();
+      expect(flags.connectOrg).toHaveBeenLastCalledWith('initech');
+    });
+
+    it('should connect with null again when the user signs out', async () => {
+      await setUser({ ...alice, orgs: ['acme'] });
+      await setUser(null);
+      expect(flags.connectOrg).toHaveBeenLastCalledWith(null);
+    });
+
+    it('should not reconnect when the active org is unchanged', async () => {
+      await setUser({ ...alice, orgs: ['acme'] });
+      const calls = flags.connectOrg.mock.calls.length;
+
+      await setUser({ ...alice, name: 'Alice B', orgs: ['acme'] });
+      await grant('*');
+
+      expect(flags.connectOrg).toHaveBeenCalledTimes(calls);
     });
   });
 });
