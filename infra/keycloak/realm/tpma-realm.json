@@ -1,7 +1,7 @@
 {
   "id": "5176f857-7ae2-4d36-9e29-3d55e1fdcbb5",
   "realm": "tpma",
-  "notBefore": 0,
+  "notBefore": 1797041137,
   "defaultSignatureAlgorithm": "RS256",
   "revokeRefreshToken": false,
   "refreshTokenMaxReuse": 0,
@@ -61,7 +61,14 @@
         "id": "5efc1243-c755-4e06-a3a2-7fd3d737ae6b",
         "name": "ADMIN",
         "description": "",
-        "composite": false,
+        "composite": true,
+        "composites": {
+          "client": {
+            "tpma-admin-host": [
+              "access"
+            ]
+          }
+        },
         "clientRole": false,
         "containerId": "5176f857-7ae2-4d36-9e29-3d55e1fdcbb5",
         "attributes": {}
@@ -70,7 +77,14 @@
         "id": "0d99dad8-56cf-4f9a-aa5c-7e049bd3f9be",
         "name": "EMPLOYEE",
         "description": "",
-        "composite": false,
+        "composite": true,
+        "composites": {
+          "client": {
+            "tpma-admin-host": [
+              "access"
+            ]
+          }
+        },
         "clientRole": false,
         "containerId": "5176f857-7ae2-4d36-9e29-3d55e1fdcbb5",
         "attributes": {}
@@ -109,7 +123,14 @@
         "id": "5554b6c5-57ae-4dd1-aafb-a03bf5bf7862",
         "name": "GUEST",
         "description": "",
-        "composite": false,
+        "composite": true,
+        "composites": {
+          "client": {
+            "tpma-customer-host": [
+              "access"
+            ]
+          }
+        },
         "clientRole": false,
         "containerId": "5176f857-7ae2-4d36-9e29-3d55e1fdcbb5",
         "attributes": {}
@@ -118,7 +139,14 @@
         "id": "53bd52b3-2201-478b-a3da-4e434b2cec2e",
         "name": "OWNER",
         "description": "",
-        "composite": false,
+        "composite": true,
+        "composites": {
+          "client": {
+            "tpma-customer-host": [
+              "access"
+            ]
+          }
+        },
         "clientRole": false,
         "containerId": "5176f857-7ae2-4d36-9e29-3d55e1fdcbb5",
         "attributes": {}
@@ -127,7 +155,14 @@
         "id": "96be4d71-a244-497f-805c-4c2060914fa7",
         "name": "MANAGER",
         "description": "",
-        "composite": false,
+        "composite": true,
+        "composites": {
+          "client": {
+            "tpma-admin-host": [
+              "access"
+            ]
+          }
+        },
         "clientRole": false,
         "containerId": "5176f857-7ae2-4d36-9e29-3d55e1fdcbb5",
         "attributes": {}
@@ -136,14 +171,31 @@
         "id": "ea92bc4a-0a62-467b-9a2b-e42b24cc5669",
         "name": "RESIDENT",
         "description": "",
-        "composite": false,
+        "composite": true,
+        "composites": {
+          "client": {
+            "tpma-customer-host": [
+              "access"
+            ]
+          }
+        },
         "clientRole": false,
         "containerId": "5176f857-7ae2-4d36-9e29-3d55e1fdcbb5",
         "attributes": {}
       }
     ],
     "client": {
-      "tpma-customer-host": [],
+      "tpma-customer-host": [
+        {
+          "id": "8ab5fc8d-4f40-4f3c-a40e-b66129693f9b",
+          "name": "access",
+          "description": "",
+          "composite": false,
+          "clientRole": true,
+          "containerId": "8b632f9a-0a05-4213-85a5-b84d3df850ac",
+          "attributes": {}
+        }
+      ],
       "realm-management": [
         {
           "id": "c2c1bec1-841f-44d2-a9c1-dd02b578fb46",
@@ -393,6 +445,7 @@
           "attributes": {}
         }
       ],
+      "tpma-api": [],
       "security-admin-console": [],
       "admin-cli": [],
       "account-console": [],
@@ -407,7 +460,17 @@
           "attributes": {}
         }
       ],
-      "tpma-admin-host": [],
+      "tpma-admin-host": [
+        {
+          "id": "c7bd20cf-32bd-4784-a4e6-d33d61ab69aa",
+          "name": "access",
+          "description": "",
+          "composite": false,
+          "clientRole": true,
+          "containerId": "1f49518d-df2f-4f96-b3e1-e18abb15d29e",
+          "attributes": {}
+        }
+      ],
       "account": [
         {
           "id": "3f0beb44-6e6b-475c-bbe4-dfe8f5b54a80",
@@ -913,7 +976,7 @@
         "http://localhost:4300/*"
       ],
       "webOrigins": [
-        "http://localhost:4300/*"
+        "http://localhost:4300"
       ],
       "notBefore": 0,
       "bearerOnly": false,
@@ -926,14 +989,91 @@
       "frontchannelLogout": true,
       "protocol": "openid-connect",
       "attributes": {
+        "oauth2.jwt.authorization.grant.enabled": "false",
+        "post.logout.redirect.uris": "http://localhost:4300",
+        "frontchannel.logout.session.required": "true",
+        "oauth2.device.authorization.grant.enabled": "false",
+        "backchannel.logout.revoke.offline.tokens": "false",
+        "use.refresh.tokens": "true",
+        "realm_client": "false",
+        "oidc.ciba.grant.enabled": "false",
+        "backchannel.logout.session.required": "true",
+        "client_credentials.use_refresh_token": "false",
+        "require.pushed.authorization.requests": "false",
+        "pkce.code.challenge.method": "S256",
+        "dpop.bound.access.tokens": "false",
+        "logout.confirmation.enabled": "false",
+        "id.token.as.detached.signature": "false",
+        "client.introspection.response.allow.jwt.claim.enabled": "false",
+        "standard.token.exchange.enabled": "false",
+        "login_theme": "keycloak.v2",
+        "standard.token.exchange.allowTokenExpirationAfterSubjectTokenExpiration": "false",
+        "client.use.lightweight.access.token.enabled": "false",
+        "request.object.required": "not required",
+        "access.token.header.type.rfc9068": "false",
+        "tls.client.certificate.bound.access.tokens": "false",
+        "acr.loa.map": "{}",
+        "display.on.consent.screen": "false",
+        "token.response.type.bearer.lower-case": "false"
+      },
+      "authenticationFlowBindingOverrides": {
+        "browser": "8c911fd6-7a6a-4cc2-ac4f-7fb9a8318ea4"
+      },
+      "fullScopeAllowed": true,
+      "nodeReRegistrationTimeout": -1,
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "tpma-api-audience",
+        "profile",
+        "roles",
+        "tpma-org",
+        "basic",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access",
+        "organization",
+        "microprofile-jwt"
+      ]
+    },
+    {
+      "id": "fb7bbe80-5ff1-4132-9811-7db3b15a1c9e",
+      "clientId": "tpma-api",
+      "name": "",
+      "description": "",
+      "rootUrl": "",
+      "adminUrl": "",
+      "baseUrl": "",
+      "surrogateAuthRequired": false,
+      "enabled": true,
+      "alwaysDisplayInConsole": false,
+      "clientAuthenticatorType": "client-secret",
+      "redirectUris": [
+        "/*"
+      ],
+      "webOrigins": [
+        "/*"
+      ],
+      "notBefore": 0,
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "publicClient": true,
+      "frontchannelLogout": true,
+      "protocol": "openid-connect",
+      "attributes": {
         "realm_client": "false",
         "oidc.ciba.grant.enabled": "false",
         "backchannel.logout.session.required": "true",
         "standard.token.exchange.enabled": "false",
         "oauth2.jwt.authorization.grant.enabled": "false",
-        "post.logout.redirect.uris": "http://localhost:4300/*",
         "oauth2.device.authorization.grant.enabled": "false",
-        "pkce.code.challenge.method": "S256",
         "backchannel.logout.revoke.offline.tokens": "false",
         "dpop.bound.access.tokens": "false"
       },
@@ -945,7 +1085,6 @@
         "acr",
         "profile",
         "roles",
-        "tpma-org",
         "basic",
         "email"
       ],
@@ -973,7 +1112,7 @@
         "http://localhost:4200/*"
       ],
       "webOrigins": [
-        "http://localhost:4200/*"
+        "http://localhost:4200"
       ],
       "notBefore": 0,
       "bearerOnly": false,
@@ -986,26 +1125,42 @@
       "frontchannelLogout": true,
       "protocol": "openid-connect",
       "attributes": {
-        "logout.confirmation.enabled": "false",
-        "standard.token.exchange.enabled": "false",
         "oauth2.jwt.authorization.grant.enabled": "false",
         "frontchannel.logout.session.required": "true",
-        "post.logout.redirect.uris": "http://localhost:4200/*",
+        "post.logout.redirect.uris": "http://localhost:4200",
         "oauth2.device.authorization.grant.enabled": "false",
         "backchannel.logout.revoke.offline.tokens": "false",
+        "use.refresh.tokens": "true",
         "realm_client": "false",
         "oidc.ciba.grant.enabled": "false",
         "backchannel.logout.session.required": "true",
-        "display.on.consent.screen": "false",
+        "client_credentials.use_refresh_token": "false",
+        "require.pushed.authorization.requests": "false",
         "pkce.code.challenge.method": "S256",
-        "dpop.bound.access.tokens": "false"
+        "dpop.bound.access.tokens": "false",
+        "logout.confirmation.enabled": "false",
+        "id.token.as.detached.signature": "false",
+        "client.introspection.response.allow.jwt.claim.enabled": "false",
+        "standard.token.exchange.enabled": "false",
+        "login_theme": "tpma-customer",
+        "standard.token.exchange.allowTokenExpirationAfterSubjectTokenExpiration": "false",
+        "client.use.lightweight.access.token.enabled": "false",
+        "request.object.required": "not required",
+        "access.token.header.type.rfc9068": "false",
+        "tls.client.certificate.bound.access.tokens": "false",
+        "acr.loa.map": "{}",
+        "display.on.consent.screen": "false",
+        "token.response.type.bearer.lower-case": "false"
       },
-      "authenticationFlowBindingOverrides": {},
+      "authenticationFlowBindingOverrides": {
+        "browser": "b281c680-a6b9-48c0-b7b3-5f75b2f79347"
+      },
       "fullScopeAllowed": true,
       "nodeReRegistrationTimeout": -1,
       "defaultClientScopes": [
         "web-origins",
         "acr",
+        "tpma-api-audience",
         "profile",
         "roles",
         "tpma-org",
@@ -1060,10 +1215,38 @@
             "full.path": "false",
             "introspection.token.claim": "true",
             "userinfo.token.claim": "true",
+            "multivalued": "true",
             "id.token.claim": "true",
             "lightweight.claim": "false",
             "access.token.claim": "true",
             "claim.name": "orgs"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ad0deaa2-d2d4-4f7f-9fcd-dad5ce207377",
+      "name": "tpma-api-audience",
+      "description": "",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "false",
+        "include.in.openid.provider.metadata": "true",
+        "display.on.consent.screen": "true"
+      },
+      "protocolMappers": [
+        {
+          "id": "53e9b856-60ae-472b-a0ca-368374446e98",
+          "name": "tpma-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "tpma-api",
+            "id.token.claim": "false",
+            "lightweight.claim": "false",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
           }
         }
       ]
@@ -2037,6 +2220,32 @@
       ]
     },
     {
+      "id": "5b6f65f8-6f38-46fb-b1ab-cac66bf1017e",
+      "alias": "Authenticate",
+      "description": "",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-cookie",
+          "authenticatorFlow": false,
+          "requirement": "ALTERNATIVE",
+          "priority": 0,
+          "autheticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticatorFlow": true,
+          "requirement": "ALTERNATIVE",
+          "priority": 1,
+          "autheticatorFlow": true,
+          "flowAlias": "Login forms",
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
       "id": "5777c1f5-7bcf-405d-a68f-eaef0824977e",
       "alias": "Browser - Conditional 2FA",
       "description": "Flow to determine if any 2FA is required for the authentication",
@@ -2243,6 +2452,24 @@
       ]
     },
     {
+      "id": "692c9f2e-cdb0-45d3-96e9-ba2ce55e1834",
+      "alias": "Login forms",
+      "description": "",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-username-password-form",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 0,
+          "autheticatorFlow": false,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
       "id": "9640a888-22b0-469b-8770-64c692d3cc30",
       "alias": "Organization",
       "providerId": "basic-flow",
@@ -2255,6 +2482,33 @@
           "priority": 10,
           "autheticatorFlow": true,
           "flowAlias": "Browser - Conditional Organization",
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "id": "3ce37e1b-8049-4dd3-895d-f464a8c1437d",
+      "alias": "Portal access check",
+      "description": "",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticatorConfig": "no-customer-access",
+          "authenticator": "conditional-user-role",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 0,
+          "autheticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "deny-access-authenticator",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 1,
+          "autheticatorFlow": false,
           "userSetupAllowed": false
         }
       ]
@@ -2334,6 +2588,103 @@
           "priority": 20,
           "autheticatorFlow": true,
           "flowAlias": "First broker login - Conditional 2FA",
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "id": "8c911fd6-7a6a-4cc2-ac4f-7fb9a8318ea4",
+      "alias": "admin-portal-browser",
+      "description": "",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticatorFlow": true,
+          "requirement": "REQUIRED",
+          "priority": 0,
+          "autheticatorFlow": true,
+          "flowAlias": "admin-portal-browser Authenticate",
+          "userSetupAllowed": false
+        },
+        {
+          "authenticatorFlow": true,
+          "requirement": "CONDITIONAL",
+          "priority": 2,
+          "autheticatorFlow": true,
+          "flowAlias": "admin-portal-browser Portal access check",
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "id": "6813d37f-a7b1-46b8-b7e5-c4000cc08575",
+      "alias": "admin-portal-browser Authenticate",
+      "description": "",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-cookie",
+          "authenticatorFlow": false,
+          "requirement": "ALTERNATIVE",
+          "priority": 0,
+          "autheticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticatorFlow": true,
+          "requirement": "ALTERNATIVE",
+          "priority": 1,
+          "autheticatorFlow": true,
+          "flowAlias": "admin-portal-browser Login forms",
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "id": "024d99bc-13f1-4020-94dc-94117831529b",
+      "alias": "admin-portal-browser Login forms",
+      "description": "",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-username-password-form",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 0,
+          "autheticatorFlow": false,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "id": "4527e516-2d97-43a6-b1be-766f4666c523",
+      "alias": "admin-portal-browser Portal access check",
+      "description": "",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticatorConfig": "no-admin-access",
+          "authenticator": "conditional-user-role",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 0,
+          "autheticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "deny-access-authenticator",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 1,
+          "autheticatorFlow": false,
           "userSetupAllowed": false
         }
       ]
@@ -2434,6 +2785,32 @@
           "requirement": "ALTERNATIVE",
           "priority": 50,
           "autheticatorFlow": false,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "id": "b281c680-a6b9-48c0-b7b3-5f75b2f79347",
+      "alias": "customer-portal-browser",
+      "description": "",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticatorFlow": true,
+          "requirement": "REQUIRED",
+          "priority": 0,
+          "autheticatorFlow": true,
+          "flowAlias": "Authenticate",
+          "userSetupAllowed": false
+        },
+        {
+          "authenticatorFlow": true,
+          "requirement": "CONDITIONAL",
+          "priority": 2,
+          "autheticatorFlow": true,
+          "flowAlias": "Portal access check",
           "userSetupAllowed": false
         }
       ]
@@ -2693,6 +3070,22 @@
       "alias": "first-broker-login-conditional-credential",
       "config": {
         "credentials": "webauthn-passwordless"
+      }
+    },
+    {
+      "id": "6dfef93d-7ef2-4f36-aed0-ee3496ba15bd",
+      "alias": "no-admin-access",
+      "config": {
+        "condUserRole": "tpma-admin-host.access",
+        "negate": "true"
+      }
+    },
+    {
+      "id": "539ae0dc-9b9b-4d4c-a681-9d8d70cbebbc",
+      "alias": "no-customer-access",
+      "config": {
+        "condUserRole": "tpma-customer-host.access",
+        "negate": "true"
       }
     },
     {
