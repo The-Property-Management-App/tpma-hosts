@@ -50,3 +50,5 @@ __screenshots__/
 
 # Environment
 /infra/keycloak/.env
+infra/keycloak/h2-backup/
+infra/keycloak/realm/*-users-*.json
