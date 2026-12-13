@@ -23,6 +23,9 @@ import { FeatureFlagsService } from '@tpma/flags';
               @if (auth.hasEntitlement('lease:read')) {
                 <a routerLink="/catalog/lease" routerLinkActive="underline">Lease</a>
               }
+              @if (auth.hasEntitlement('reservation:read')) {
+                <a routerLink="/catalog/stays" routerLinkActive="font-semibold underline">My Stays</a>
+              }
               @if (auth.hasEntitlement('statement:read')) {
                 <a routerLink="/catalog/statements" routerLinkActive="underline">Statements</a>
               }
