@@ -18,16 +18,8 @@ export class App {
   protected readonly auth = inject(AuthService);
   protected readonly theme = inject(OrgThemeService);
   private readonly flags = inject(FeatureFlagsService);
-  protected readonly availableOrgs = computed(() => this.auth.user()?.orgs ?? []);
   constructor() {
-    effect(() => {
-      const orgs = this.availableOrgs();
-      const current = this.theme.activeOrg();
-      if (orgs.length === 0) return;
-      if (!current || !orgs.includes(current)) {
-        this.theme.setOrg(orgs[0]);
-      }
-    });
+
     effect(() => {
       this.flags.connectOrg(this.theme.activeOrg());
     });

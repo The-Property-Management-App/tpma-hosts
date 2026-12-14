@@ -6,21 +6,9 @@
         <a routerLink="/catalog" class="text-lg font-semibold no-underline" style="color: var(--tpma-primary)">
           TPMA
         </a>
-        @if (availableOrgs().length > 1) {
-          <select
-            aria-label="Active organization"
-            class="rounded-lg border px-2.5 py-1 text-sm font-medium"
-            style="background: var(--tpma-surface); border-color: var(--tpma-border); color: var(--tpma-primary);"
-            [value]="theme.activeOrg() ?? ''"
-            (change)="switchOrg($any($event.target).value)"
-          >
-            @for (org of availableOrgs(); track org) {
-              <option [value]="org">{{ orgLabel(org) }}</option>
-            }
-          </select>
-        } @else if (theme.activeOrg(); as org) {
-          <tpma-badge variant="primary">{{ orgLabel(org) }}</tpma-badge>
-        }
+
+<!--          <tpma-badge variant="primary">{{ orgLabel(org) }}</tpma-badge>-->
+
         <nav class="flex items-center gap-4 text-sm font-medium">
           <a routerLink="/catalog" routerLinkActive="underline">Catalog</a>
           @if (auth.user()) {
