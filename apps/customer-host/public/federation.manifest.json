@@ -1,3 +1,4 @@
 {
-  "property-catalog": "http://localhost:4201/remoteEntry.json"
+  "property-catalog": "http://localhost:4201/remoteEntry.json",
+  "account-portal": "http://localhost:4202/remoteEntry.json"
 }
