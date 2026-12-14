@@ -204,7 +204,7 @@ describe('App', () => {
       await grant('lease:read');
       expect(links()).toEqual([
         ['Catalog', '/catalog'],
-        ['Lease', '/catalog/lease'],
+        ['Lease', '/account/lease'],
       ]);
     });
 
@@ -212,7 +212,7 @@ describe('App', () => {
       await grant('statement:read');
       expect(links()).toEqual([
         ['Catalog', '/catalog'],
-        ['Statements', '/catalog/statements'],
+        ['Statements', '/account/statements'],
       ]);
     });
 
