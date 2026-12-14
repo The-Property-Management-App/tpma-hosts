@@ -23,17 +23,8 @@
         }
         <nav class="flex items-center gap-4 text-sm font-medium">
           <a routerLink="/catalog" routerLinkActive="underline">Catalog</a>
-          @if (auth.hasEntitlement('lease:read')) {
-            <a routerLink="/account/lease" routerLinkActive="underline">Lease</a>
-          }
-          @if (auth.hasEntitlement('reservation:read')) {
-            <a routerLink="/account/stays" routerLinkActive="font-semibold underline">My Stays</a>
-          }
-          @if (auth.hasEntitlement('statement:read')) {
-            <a routerLink="/account/statements" routerLinkActive="underline">Statements</a>
-          }
           @if (auth.user()) {
-            <a routerLink="/account" routerLinkActive="font-semibold underline">My Account</a>
+            <a routerLink="/account" routerLinkActive="font-semibold">My Account</a>
           }
         </nav>
       </div>

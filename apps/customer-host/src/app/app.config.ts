@@ -11,6 +11,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withInterceptors([tpmaAuthInterceptor()])),
     provideTpmaAuth({
       authority: 'http://localhost:8080/realms/tpma',
+      postLoginPath: '/account',
       clientId: 'tpma-customer-host',
       mapper: keycloakClaimsMapper,
       secureRoutes: ['http://localhost:3000/'],
