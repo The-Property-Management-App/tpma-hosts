@@ -15,6 +15,11 @@ export const appRoutes: Route[] = [
     loadChildren: () =>
       loadRemoteModule('account-portal', './Routes').then((m) => m.appRoutes),
   },
+  {
+    path: 'book',
+    loadChildren: () =>
+      loadRemoteModule('short-term-booking', './Routes').then((m) => m.appRoutes),
+  },
   { path: 'forbidden', loadComponent: () => import('./forbidden').then(m => m.Forbidden) },
 
 ];

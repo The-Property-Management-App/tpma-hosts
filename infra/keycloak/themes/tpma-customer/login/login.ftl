@@ -79,6 +79,11 @@
               Sign in
             </button>
           </form>
+          <#if realm.password && realm.registrationAllowed && !registrationDisabled??>
+            <p>
+              New here? <a href="${url.registrationUrl}">Create an account</a>
+            </p>
+          </#if>
         </div>
       </div>
     </div>
