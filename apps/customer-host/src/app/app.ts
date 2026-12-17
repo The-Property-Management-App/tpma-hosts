@@ -1,16 +1,11 @@
-import { Component, inject, effect, computed } from '@angular/core';
+import { Component, inject, effect } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from "@tpma/auth";
-import { OrgThemeService, TpmaBadge, TpmaButton } from '@tpma/ui';
+import { OrgThemeService, TpmaButton } from '@tpma/ui';
 import { FeatureFlagsService } from '@tpma/flags';
 
-const ORG_LABELS: Record<string, string> = {
-  'havenwood': 'Havenwood',
-  'palmetto-pearl': 'Palmetto & Pearl',
-};
-
 @Component({
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, TpmaBadge, TpmaButton],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, TpmaButton],
   selector: 'tpma-root',
   templateUrl: './app.html'
 })
@@ -23,11 +18,5 @@ export class App {
     effect(() => {
       this.flags.connectOrg(this.theme.activeOrg());
     });
-  }
-  protected orgLabel(slug: string): string {
-    return ORG_LABELS[slug] ?? slug;
-  }
-  protected switchOrg(org: string): void {
-    this.theme.setOrg(org);
   }
 }
