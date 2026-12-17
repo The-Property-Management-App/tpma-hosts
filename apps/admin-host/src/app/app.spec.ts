@@ -8,6 +8,17 @@ import { AuthService, TpmaUser } from '@tpma/auth';
 import { FeatureFlagsService } from '@tpma/flags';
 import { OrgThemeService } from '@tpma/ui';
 import { App } from './app';
+import axe from 'axe-core';
+
+
+/** Runs axe's WCAG 2.x A/AA rules; color-contrast is off because jsdom has no layout. */
+async function a11yViolations(el: Element): Promise<string[]> {
+  const { violations } = await axe.run(el, {
+    runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+    rules: { 'color-contrast': { enabled: false } },
+  });
+  return violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`);
+}
 
 describe('App', () => {
   let component: App;
@@ -237,19 +248,20 @@ describe('App', () => {
       ['maintenance:update', 'Maintenance', '/ops/maintenance'],
       ['reports:read', 'Reports', '/ops/reports'],
       ['flags:manage', 'Flags', '/ops/flags'],
+      ['account:read', 'Accounts', '/ops/accounts'],
     ])('should show only the link gated by %s', async (entitlement, text, href) => {
       await grant(entitlement);
       expect(links()).toEqual([[text, href]]);
     });
 
     it('should show every link with all entitlements, in order', async () => {
-      await grant('property:read', 'maintenance:update', 'reports:read', 'flags:manage');
-      expect(links().map(([text]) => text)).toEqual(['Ops', 'Maintenance', 'Reports', 'Flags']);
+      await grant('property:read', 'maintenance:update', 'reports:read', 'flags:manage', 'account:read');
+      expect(links().map(([text]) => text)).toEqual(['Ops', 'Maintenance', 'Reports', 'Flags', 'Accounts']);
     });
 
     it('should show every link with the wildcard entitlement', async () => {
       await grant('*');
-      expect(links().map(([text]) => text)).toEqual(['Ops', 'Maintenance', 'Reports', 'Flags']);
+      expect(links().map(([text]) => text)).toEqual(['Ops', 'Maintenance', 'Reports', 'Flags', 'Accounts']);
     });
 
     it('should style nav links as material buttons', async () => {
@@ -339,6 +351,23 @@ describe('App', () => {
       await grant('*');
 
       expect(flags.connectOrg).toHaveBeenCalledTimes(calls);
+    });
+  });
+
+  describe('accessibility (axe)', () => {
+    it('should have no violations when signed out', async () => {
+      expect(await a11yViolations(element)).toEqual([]);
+    });
+
+    it('should have no violations when signed in with every nav link', async () => {
+      await setUser({ ...alice, orgs: ['acme'] });
+      await grant('*');
+      expect(await a11yViolations(element)).toEqual([]);
+    });
+
+    it('should have no violations with the org switcher shown', async () => {
+      await setUser({ ...alice, orgs: ['acme', 'globex'] });
+      expect(await a11yViolations(element)).toEqual([]);
     });
   });
 });
