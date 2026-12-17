@@ -6,6 +6,17 @@ import { loadRemoteModule } from '@angular-architects/native-federation';
 import { AuthService, authGuard } from '@tpma/auth';
 import { appRoutes } from './app.routes';
 import { Forbidden } from './forbidden';
+import axe from 'axe-core';
+
+
+/** Runs axe's WCAG 2.x A/AA rules; color-contrast is off because jsdom has no layout. */
+async function a11yViolations(el: Element): Promise<string[]> {
+  const { violations } = await axe.run(el, {
+    runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+    rules: { 'color-contrast': { enabled: false } },
+  });
+  return violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`);
+}
 
 vi.mock('@angular-architects/native-federation', () => ({ loadRemoteModule: vi.fn() }));
 
@@ -105,6 +116,17 @@ describe('appRoutes', () => {
       expect(harness.routeNativeElement?.textContent).toContain('Access denied');
       expect(harness.routeNativeElement?.querySelector('a')?.getAttribute('href')).toBe('/');
       expect(auth.login).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('accessibility (axe)', () => {
+    it('should have no violations on the forbidden page', async () => {
+      TestBed.configureTestingModule({
+        providers: [provideRouter(appRoutes), { provide: AuthService, useValue: { isAuthenticated: signal(false), login: vi.fn() } }],
+      });
+      const harness = await RouterTestingHarness.create();
+      await harness.navigateByUrl('/forbidden', Forbidden);
+      expect(await a11yViolations(harness.fixture.nativeElement)).toEqual([]);
     });
   });
 });

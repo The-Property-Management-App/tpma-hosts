@@ -6,6 +6,17 @@ import { AuthService, TpmaUser } from '@tpma/auth';
 import { FeatureFlagsService } from '@tpma/flags';
 import { OrgThemeService, TpmaBadge, TpmaButton } from '@tpma/ui';
 import { App } from './app';
+import axe from 'axe-core';
+
+
+/** Runs axe's WCAG 2.x A/AA rules; color-contrast is off because jsdom has no layout. */
+async function a11yViolations(el: Element): Promise<string[]> {
+  const { violations } = await axe.run(el, {
+    runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+    rules: { 'color-contrast': { enabled: false } },
+  });
+  return violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`);
+}
 
 describe('App', () => {
   let component: App;
@@ -16,6 +27,7 @@ describe('App', () => {
   let entitlements: WritableSignal<ReadonlySet<string>>;
   let auth: {
     user: WritableSignal<TpmaUser | null>;
+    entitlements: WritableSignal<ReadonlySet<string>>;
     login: ReturnType<typeof vi.fn>;
     logout: ReturnType<typeof vi.fn>;
     hasEntitlement: (e: string) => boolean;
@@ -54,6 +66,7 @@ describe('App', () => {
     entitlements = signal<ReadonlySet<string>>(new Set());
     auth = {
       user,
+      entitlements,
       login: vi.fn(),
       logout: vi.fn(),
       hasEntitlement: (e) => entitlements().has('*') || entitlements().has(e),
@@ -158,40 +171,9 @@ describe('App', () => {
   });
 
   describe('org badge', () => {
-    it('should not render a badge when the user has no orgs', async () => {
-      await setUser(alice);
+    it('should not render a badge, even when the user has orgs', async () => {
+      await setUser({ ...alice, orgs: ['acme'] });
       expect(badge()).toBeNull();
-      expect(theme.activeOrg()).toBeNull();
-    });
-
-    it('should render the org in a primary badge and make it active', async () => {
-      await setUser({ ...alice, orgs: ['acme'] });
-      expect(badge().nativeElement.textContent.trim()).toBe('acme');
-      expect(badge().componentInstance.variant()).toBe('primary');
-      expect(theme.activeOrg()).toBe('acme');
-      expect(document.documentElement.dataset['org']).toBe('acme');
-    });
-
-    it('should use the first org when the user has several', async () => {
-      await setUser({ ...alice, orgs: ['acme', 'globex'] });
-      expect(fixture.debugElement.queryAll(By.directive(TpmaBadge))).toHaveLength(1);
-      expect(badge().nativeElement.textContent.trim()).toBe('acme');
-      expect(theme.activeOrg()).toBe('acme');
-    });
-
-    it('should follow the user when orgs change', async () => {
-      await setUser({ ...alice, orgs: ['acme'] });
-      await setUser({ ...alice, orgs: ['globex'] });
-      expect(badge().nativeElement.textContent.trim()).toBe('globex');
-      expect(theme.activeOrg()).toBe('globex');
-    });
-
-    it('should clear the badge and active org when the user signs out', async () => {
-      await setUser({ ...alice, orgs: ['acme'] });
-      await setUser(null);
-      expect(badge()).toBeNull();
-      expect(theme.activeOrg()).toBeNull();
-      expect(document.documentElement.dataset['org']).toBeUndefined();
     });
   });
 
@@ -200,44 +182,47 @@ describe('App', () => {
       expect(links()).toEqual([['Catalog', '/catalog']]);
     });
 
-    it('should show the lease link with lease:read', async () => {
+    it('should not show My Account when signed out, even with entitlements', async () => {
+      await grant('*');
+      expect(links()).toEqual([['Catalog', '/catalog']]);
+    });
+
+    it('should not show My Account when signed in without entitlements', async () => {
+      await setUser(alice);
+      expect(links()).toEqual([['Catalog', '/catalog']]);
+    });
+
+    it('should show My Account when signed in with any entitlement', async () => {
+      await setUser(alice);
       await grant('lease:read');
       expect(links()).toEqual([
         ['Catalog', '/catalog'],
-        ['Lease', '/account/lease'],
+        ['My Account', '/account'],
       ]);
     });
 
-    it('should show the statements link with statement:read', async () => {
-      await grant('statement:read');
-      expect(links()).toEqual([
-        ['Catalog', '/catalog'],
-        ['Statements', '/account/statements'],
-      ]);
-    });
-
-    it('should show every link with both entitlements', async () => {
-      await grant('lease:read', 'statement:read');
-      expect(links().map(([text]) => text)).toEqual(['Catalog', 'Lease', 'Statements']);
-    });
-
-    it('should show every link with the wildcard entitlement', async () => {
+    it('should show My Account with the wildcard entitlement', async () => {
+      await setUser(alice);
       await grant('*');
-      expect(links().map(([text]) => text)).toEqual(['Catalog', 'Lease', 'Statements']);
+      expect(links().map(([text]) => text)).toEqual(['Catalog', 'My Account']);
     });
 
-    it('should ignore unrelated entitlements', async () => {
-      await grant('catalog:read', 'payment:create');
-      expect(links().map(([text]) => text)).toEqual(['Catalog']);
-    });
-
-    it('should hide gated links when entitlements are revoked', async () => {
+    it('should hide My Account when entitlements are revoked', async () => {
+      await setUser(alice);
       await grant('lease:read', 'statement:read');
       await grant();
       expect(links().map(([text]) => text)).toEqual(['Catalog']);
     });
 
+    it('should hide My Account when the user signs out', async () => {
+      await setUser(alice);
+      await grant('lease:read');
+      await setUser(null);
+      expect(links().map(([text]) => text)).toEqual(['Catalog']);
+    });
+
     it('should not add a Flags link, even with the wildcard entitlement', async () => {
+      await setUser(alice);
       await grant('*', 'flags:manage');
       expect(links().map(([text]) => text)).not.toContain('Flags');
     });
@@ -250,49 +235,56 @@ describe('App', () => {
       expect(connectedOrgs()).toEqual([null]);
     });
 
-    it('should connect to the active org when the user signs in', async () => {
-      await setUser({ ...alice, orgs: ['acme'] });
+    it('should connect to the active org', async () => {
+      theme.setOrg('acme');
+      await render();
       expect(flags.connectOrg).toHaveBeenLastCalledWith('acme');
     });
 
-    it('should stay on null when the signed-in user has no orgs', async () => {
-      await setUser(alice);
+    it('should stay on null when a user signs in', async () => {
+      await setUser({ ...alice, orgs: ['acme'] });
       expect(connectedOrgs().every((org) => org === null)).toBe(true);
     });
 
-    it('should connect to the first org when the user has several', async () => {
-      await setUser({ ...alice, orgs: ['acme', 'globex'] });
-      expect(flags.connectOrg).toHaveBeenLastCalledWith('acme');
-      expect(connectedOrgs()).not.toContain('globex');
-    });
-
-    it('should reconnect when the user\'s org changes', async () => {
-      await setUser({ ...alice, orgs: ['acme'] });
-      await setUser({ ...alice, orgs: ['globex'] });
+    it('should reconnect when the active org changes', async () => {
+      theme.setOrg('acme');
+      await render();
+      theme.setOrg('globex');
+      await render();
       expect(flags.connectOrg).toHaveBeenLastCalledWith('globex');
     });
 
-    it('should reconnect when the org is changed through the theme service', async () => {
-      await setUser({ ...alice, orgs: ['acme'] });
-      theme.setOrg('initech');
+    it('should connect with null again when the active org is cleared', async () => {
+      theme.setOrg('acme');
       await render();
-      expect(flags.connectOrg).toHaveBeenLastCalledWith('initech');
-    });
-
-    it('should connect with null again when the user signs out', async () => {
-      await setUser({ ...alice, orgs: ['acme'] });
-      await setUser(null);
+      theme.setOrg(null);
+      await render();
       expect(flags.connectOrg).toHaveBeenLastCalledWith(null);
     });
 
     it('should not reconnect when the active org is unchanged', async () => {
-      await setUser({ ...alice, orgs: ['acme'] });
+      theme.setOrg('acme');
+      await render();
       const calls = flags.connectOrg.mock.calls.length;
 
-      await setUser({ ...alice, name: 'Alice B', orgs: ['acme'] });
+      await setUser({ ...alice, orgs: ['globex'] });
       await grant('*');
+      theme.setOrg('acme');
+      await render();
 
       expect(flags.connectOrg).toHaveBeenCalledTimes(calls);
+    });
+  });
+
+  describe('accessibility (axe)', () => {
+    it('should have no violations when signed out', async () => {
+      expect(await a11yViolations(element)).toEqual([]);
+    });
+
+    it('should have no violations when signed in with My Account shown', async () => {
+      await setUser(alice);
+      await grant('*');
+      expect(await a11yViolations(element)).toEqual([]);
     });
   });
 });
