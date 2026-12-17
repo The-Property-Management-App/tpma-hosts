@@ -1,6 +1,7 @@
 /// <reference types="vitest" />
 import { defineConfig } from 'vite';
 import angular from '@analogjs/vite-plugin-angular';
+import { resolve } from 'node:path';
 
 export default defineConfig(() => ({
   root: import.meta.dirname,
@@ -20,7 +21,9 @@ export default defineConfig(() => ({
       enabled: !!process.env.CI,
       provider: 'v8',
       reportsDirectory: '../../coverage/apps/customer-host',
-      reporter: ['text', 'lcov'],
+      // Write lcov SF paths relative to the workspace root (apps/<app>/src/...), not this app,
+      // so SonarCloud can match them; both hosts otherwise report identical src/app/... paths.
+      reporter: ['text', ['lcov', { projectRoot: resolve(import.meta.dirname, '../..') }]],
     },
   },
 }));
