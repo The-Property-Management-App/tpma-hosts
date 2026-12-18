@@ -4,6 +4,9 @@
 dist
 tmp
 out-tsc
+test-results/
+playwright-report/
+blob-report/
 
 # dependencies
 node_modules
@@ -52,3 +55,4 @@ __screenshots__/
 /infra/keycloak/.env
 infra/keycloak/h2-backup/
 infra/keycloak/realm/*-users-*.json
+.env.e2e
