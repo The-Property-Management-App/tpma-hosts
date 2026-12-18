@@ -25,8 +25,8 @@
           Ops
         </a>
       }
-      @if (auth.hasEntitlement('maintenance:update')) {
-        <a mat-button routerLink="/ops/maintenance" routerLinkActive="font-bold">Maintenance</a>
+      @if (auth.hasEntitlement('maintenance:read')) {
+        <a mat-button routerLink="/ops/maintenance" routerLinkActive="font-bold">Service</a>
       }
       @if (auth.hasEntitlement('reports:read')) {
         <a mat-button routerLink="/ops/reports" routerLinkActive="font-bold">Reports</a>

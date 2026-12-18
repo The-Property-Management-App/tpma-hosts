@@ -245,7 +245,7 @@ describe('App', () => {
 
     it.each([
       ['property:read', 'Ops', '/ops'],
-      ['maintenance:update', 'Maintenance', '/ops/maintenance'],
+      ['maintenance:read', 'Service', '/ops/maintenance'],
       ['reports:read', 'Reports', '/ops/reports'],
       ['flags:manage', 'Flags', '/ops/flags'],
       ['account:read', 'Accounts', '/ops/accounts'],
@@ -255,13 +255,13 @@ describe('App', () => {
     });
 
     it('should show every link with all entitlements, in order', async () => {
-      await grant('property:read', 'maintenance:update', 'reports:read', 'flags:manage', 'account:read');
-      expect(links().map(([text]) => text)).toEqual(['Ops', 'Maintenance', 'Reports', 'Flags', 'Accounts']);
+      await grant('property:read', 'maintenance:read', 'reports:read', 'flags:manage', 'account:read');
+      expect(links().map(([text]) => text)).toEqual(['Ops', 'Service', 'Reports', 'Flags', 'Accounts']);
     });
 
     it('should show every link with the wildcard entitlement', async () => {
       await grant('*');
-      expect(links().map(([text]) => text)).toEqual(['Ops', 'Maintenance', 'Reports', 'Flags', 'Accounts']);
+      expect(links().map(([text]) => text)).toEqual(['Ops', 'Service', 'Reports', 'Flags', 'Accounts']);
     });
 
     it('should style nav links as material buttons', async () => {
@@ -271,8 +271,25 @@ describe('App', () => {
     });
 
     it('should ignore unrelated entitlements', async () => {
-      await grant('catalog:read', 'maintenance:read');
+      await grant('catalog:read', 'maintenance:create');
       expect(links()).toEqual([]);
+    });
+
+    it('should not show the Service link for maintenance:update alone', async () => {
+      await grant('maintenance:update');
+      expect(links()).toEqual([]);
+    });
+
+    it('should show Service for employee entitlements', async () => {
+      await grant('property:read', 'maintenance:update', 'maintenance:read', 'account:read');
+      expect(links().map(([text]) => text)).toEqual(['Ops', 'Service', 'Accounts']);
+    });
+
+    it('should mark the Service link with routerLinkActive', async () => {
+      await grant('maintenance:read');
+      const service = element.querySelector('nav a');
+      expect(service?.textContent?.trim()).toBe('Service');
+      expect(service?.getAttribute('routerLinkActive')).toBe('font-bold');
     });
 
     it('should hide gated links when entitlements are revoked', async () => {
