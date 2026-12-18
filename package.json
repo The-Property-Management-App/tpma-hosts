@@ -13,6 +13,7 @@
     "@angular/cli": "~22.2.0",
     "@angular/compiler-cli": "~22.2.0",
     "@angular/language-service": "~22.2.0",
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.0",
     "@nx/angular": "^24.1.1",
     "@nx/devkit": "24.1.1",
@@ -60,7 +61,7 @@
     "@tpma/api-client": "^0.2.0",
     "@tpma/auth": "^0.6.0",
     "@tpma/flags": "^0.1.0",
-    "@tpma/ui": "^0.3.0",
+    "@tpma/ui": "^0.3.1",
     "angular-auth-oidc-client": "^22.0.3",
     "es-module-shims": "^2.8.0",
     "rxjs": "~7.8.0"
