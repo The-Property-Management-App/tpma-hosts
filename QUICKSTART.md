@@ -72,20 +72,18 @@ cp -n .env.example .env
 | --- | --- |
 | `tpma-api/infra/postgres/.env` | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` |
 | `tpma-api/.env` | `DATABASE_URL`, `IMAGE_BASE_URL`, `KEYCLOAK_ADMIN_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_ADMIN_CLIENT_ID`, `KEYCLOAK_ADMIN_CLIENT_SECRET` |
-| `tpma-hosts/infra/keycloak/.env` | `TPMA_KC_ADMIN_USER`, `TPMA_KC_ADMIN_PASSWORD` |
+| `tpma-hosts/infra/keycloak/.env` | `TPMA_KC_ADMIN_USER`, `TPMA_KC_ADMIN_PASSWORD`, `TPMA_API_ADMIN_CLIENT_SECRET` |
 | `tpma-hosts/apps/customer-host-e2e/.env.e2e` (e2e only) | `E2E_GUEST_USERNAME`, `E2E_GUEST_PASSWORD`, `E2E_RESIDENT_USERNAME`, `E2E_RESIDENT_PASSWORD`, `E2E_OWNER_USERNAME`, `E2E_OWNER_PASSWORD` |
 
 - All six variables in `tpma-api/.env` are required. The API exits at startup if any is missing.
 - Optional API variables, with defaults in code: `PORT` and `KEYCLOAK_ISSUER`.
 - `DATABASE_URL` must match the Postgres database, user, and password. The local database is `tpma` on port 5432.
-- The API's Keycloak client is `tpma-api-admin`. Its secret must match that client in the `tpma` realm.
+- The API's Keycloak client is `tpma-api-admin`. `KEYCLOAK_ADMIN_CLIENT_SECRET` in `tpma-api/.env` must equal `TPMA_API_ADMIN_CLIENT_SECRET` in `tpma-hosts/infra/keycloak/.env`. Keycloak fills that value into the realm file's `${TPMA_API_ADMIN_CLIENT_SECRET}` placeholder on import.
 
 **`tpma-hosts`**
 
-`infra/keycloak/` has no example env file. Create `infra/keycloak/.env` with the two Keycloak variables above.
-
 ```bash
-touch infra/keycloak/.env
+cp -n infra/keycloak/.env.example infra/keycloak/.env
 open -e infra/keycloak/.env
 ```
 
@@ -94,7 +92,7 @@ This opens the file in TextEdit. Don't commit it.
 ### Start infra and prepare the database
 
 1. Start Postgres and Keycloak (section 4, steps 1 and 2).
-2. In Keycloak, confirm the `tpma` realm has the `tpma-api-admin` client and your demo users (section 8).
+2. On a fresh machine, Keycloak imports the `tpma` realm (demo users, roles, groups, and the `tpma-api-admin` client) from `infra/keycloak/realm/tpma-realm.json` on first start. Check the log with `(cd infra/keycloak && docker compose logs keycloak | grep -i import)` and look for `Realm 'tpma' imported`.
 3. In `tpma-api`, apply migrations and load demo data:
 
 ```bash
@@ -328,10 +326,21 @@ No local Sonar scanner command is configured.
 | `ADMIN` | Admin | All entitlements, across both orgs |
 
 - Users get a **realm role** and join an **org group** in Keycloak → realm `tpma` → Users.
-- The committed `tpma-hosts/infra/keycloak/realm/tpma-realm.json` contains roles and groups, but **no users**.
-- Keycloak saves local users and changes in `tpma-hosts/infra/keycloak/h2-backup/`, which is git-ignored. Keep that folder if you want to keep your logins.
-- The database seed links leases, stays, and owners to fixed Keycloak user IDs. Restoring the existing Keycloak data preserves those links.
-- Verify: how to restore the demo users with those fixed IDs on a fresh machine. The repos don't include a user import file.
+- The committed `tpma-hosts/infra/keycloak/realm/tpma-realm.json` is a full export: realm settings, roles, groups, clients, and the demo users with their fixed IDs and hashed demo passwords. It contains no client secrets and no realm keys. Keycloak generates new keys on import.
+- The database seed links leases, stays, and owners to those fixed Keycloak user IDs, so a fresh import plus `npx prisma db seed` gives matching data.
+- Keycloak saves local changes in `tpma-hosts/infra/keycloak/h2-backup/`, which is git-ignored.
+- To update the committed realm after changing users or settings, export with Keycloak stopped, then remove the secret and keys before committing:
+
+```bash
+# tpma-hosts/infra/keycloak
+docker compose stop keycloak
+docker compose run --rm keycloak export --dir /opt/keycloak/data/import --realm tpma --users realm_file
+jq '(.clients[] | select(.clientId == "tpma-api-admin") | .secret) = "${TPMA_API_ADMIN_CLIENT_SECRET}"
+  | del(.components["org.keycloak.keys.KeyProvider"])' \
+  realm/tpma-realm.json > /tmp/tpma-realm.json && mv /tmp/tpma-realm.json realm/tpma-realm.json
+grep -n '"secret"\|"privateKey"' realm/tpma-realm.json   # only the placeholder should remain
+docker compose up -d keycloak
+```
 
 ## 9. Troubleshooting
 
@@ -364,7 +373,15 @@ Check the `infra/postgres/.env` or `infra/keycloak/.env` file. Compose reads the
 **Keycloak doesn't reflect an edited realm file**
 
 Keycloak imports `infra/keycloak/realm/` only when the realm doesn't already exist. Existing data persists in `h2-backup/`.
-Verify: which version of the realm is current, the local Keycloak data or the committed export, before changing either.
+To re-import from the repo, move `h2-backup/` out of the repo (don't delete it until the new import works), then start Keycloak again:
+
+```bash
+docker compose down
+mv h2-backup ~/tpma-h2-backup-$(date +%F)
+docker compose up -d
+```
+
+`realm/` should contain only `tpma-realm.json`. A leftover `tpma-users-*.json` from an older export causes a "Duplicate resource" error on import.
 
 **A remote doesn't load**
 
@@ -384,8 +401,8 @@ If the browser reports a shared-dependency version conflict, compare `@tpma/*` a
 
 - Use the portal that matches the role (section 8).
 - For booking or employee-list errors, check that Keycloak has `tpma-api-admin` and that the API's client secret matches it.
-- The committed realm export doesn't include `tpma-api-admin`, and it sets `registrationAllowed` to `false`. A fresh import won't include that client or allow self-registration.
-- Verify: whether your existing local Keycloak has these settings only in `h2-backup/`.
+- After a fresh realm import, restart the API. Its cached admin token was signed with the old realm keys.
+- If `TPMA_API_ADMIN_CLIENT_SECRET` was unset during import, the client secret is blank. Set it in `infra/keycloak/.env` and re-import.
 
 **A port is already in use**
 
