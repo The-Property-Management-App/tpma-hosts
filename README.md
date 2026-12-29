@@ -1,3 +1,7 @@
+#tpma-hosts
+
+**Getting started:** see [QUICKSTART.md](./QUICKSTART.md).
+
 | Date       | Project            | Repo       | Git tag                | npm version | Notes |
 |------------|--------------------|------------|------------------------|-------------|-------|
 | 2026-12-09 | @tpma/auth         | tpma-libs  |                        | 0.1.2       | Logout, user synced on renew, offline_access warning silenced |

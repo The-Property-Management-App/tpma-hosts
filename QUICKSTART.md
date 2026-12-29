@@ -51,7 +51,7 @@ for repo in tpma-libs tpma-api tpma-mfes tpma-hosts; do
 done
 ```
 
-Verify: if you prefer SSH, check which `~/.ssh/config` alias has access to the `bravoechoweb` workspace.
+To clone over SSH, use the `~/.ssh/config` host alias for the Bitbucket account that has access to the `bravoechoweb` workspace.
 
 If you only want to read the GitHub mirror, its clone URL is `https://github.com/The-Property-Management-App/<repo>.git`.
 
@@ -232,8 +232,11 @@ Locked versions in both consumers, as of this check:
 
    The package is built to `dist/libs/ui`. Use `auth`, `flags`, or `api-client` in place of `ui` for the other libraries.
 
-2. Release a new version to npm. Each library's `project.json` defines an `nx-release-publish` target pointing at `dist/libs/<library>`.
-   Verify: the repos don't document the exact release command. `tpma-libs/nx.json` has a `release` section that builds all projects before versioning. CI doesn't publish packages.
+2. Bump `version` in `libs/<library>/package.json`, then build and publish from the dist folder. CI doesn't publish packages.
+
+   ```bash
+   npx nx build <library> && cd dist/libs/<library> && npm publish --access public
+   ```
 
 3. Install the new version in **both `tpma-hosts` and `tpma-mfes`**, replacing the placeholder:
 
@@ -249,9 +252,6 @@ Check installed versions in either consumer with:
 ```bash
 npm ls @tpma/ui @tpma/auth @tpma/flags @tpma/api-client --depth=0
 ```
-
-`tpma-libs` also defines an optional `local-registry` target (Verdaccio, port 4873). Its `.verdaccio/config.yml` isn't committed, and the consumers don't use it.
-Verify: whether that local registry is still intended for use.
 
 ## 7. Tests and quality
 
@@ -293,8 +293,7 @@ Use `npx nx lint <project>` to lint one project.
 
 - `customer-host-e2e` uses the already running stack. `BASE_URL` defaults to http://localhost:4200. It runs on Chromium with one worker.
 - Optional: `PW_VIDEO=on npx nx e2e customer-host-e2e` records every test.
-- `admin-host-e2e` defaults to http://localhost:4300 on Chromium, Firefox, and WebKit. It reuses a running admin host or starts one itself. It currently contains the generated sample test, which expects an `h1` containing "Welcome".
-- Verify: the admin sample test may fail, because the admin host redirects `/` to the guarded `/ops` page.
+- `admin-host-e2e` defaults to http://localhost:4300 on Chromium, Firefox, and WebKit. Admin e2e is deferred. The project still holds the generated sample test, which expects an `h1` containing "Welcome" and fails because `/` redirects to the guarded `/ops` page. It gets replaced when admin e2e work starts.
 - Bitbucket Pipelines don't run e2e tests.
 
 ### SonarQube Cloud
