@@ -27,7 +27,7 @@
   "oauth2DevicePollingInterval": 5,
   "enabled": true,
   "sslRequired": "external",
-  "registrationAllowed": false,
+  "registrationAllowed": true,
   "registrationEmailAsUsername": false,
   "rememberMe": false,
   "verifyEmail": false,
@@ -448,6 +448,7 @@
       "tpma-api": [],
       "security-admin-console": [],
       "admin-cli": [],
+      "tpma-api-admin": [],
       "account-console": [],
       "broker": [
         {
@@ -637,6 +638,535 @@
   "webAuthnPolicyPasswordlessAvoidSameAuthenticatorRegister": false,
   "webAuthnPolicyPasswordlessAcceptableAaguids": [],
   "webAuthnPolicyPasswordlessExtraOrigins": [],
+  "users": [
+    {
+      "id": "387b027d-f2a3-4917-97f7-e3fee2e51a55",
+      "username": "ada.quinn",
+      "firstName": "Ada",
+      "lastName": "Quinn",
+      "email": "ada.quinn@email.com",
+      "emailVerified": true,
+      "enabled": true,
+      "createdTimestamp": 1796948866172,
+      "totp": false,
+      "credentials": [
+        {
+          "id": "0bfbff0a-2afc-4f65-a626-397f65f08b41",
+          "type": "password",
+          "userLabel": "My password",
+          "createdDate": 1796948878245,
+          "secretData": "{\"value\":\"QjGxOsm5XLF0I30HdI7DBQpI6+zkIqBedmmCNgR0fzo=\",\"salt\":\"M0cIgpfnFofJyGDXBN62tg==\",\"additionalParameters\":{}}",
+          "credentialData": "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+        }
+      ],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "ADMIN",
+        "default-roles-tpma"
+      ],
+      "notBefore": 0,
+      "groups": [
+        "/havenwood",
+        "/palmetto-pearl"
+      ]
+    },
+    {
+      "id": "dd4cb997-a78e-41b7-95ad-e59597db002f",
+      "username": "barb.voss",
+      "firstName": "Barb",
+      "lastName": "Voss",
+      "email": "barb.voss@email.com",
+      "emailVerified": true,
+      "enabled": true,
+      "createdTimestamp": 1796948580382,
+      "totp": false,
+      "credentials": [
+        {
+          "id": "c30608e6-8ccd-4d5b-a83f-63b57804ab30",
+          "type": "password",
+          "userLabel": "My password",
+          "createdDate": 1796948593865,
+          "secretData": "{\"value\":\"eUSZlGDeyz9HnWIq1PYZkikJ6qvPOlGvz7ZR3WL2oM8=\",\"salt\":\"an6ypBPd+rQ4mY0nB+vQyA==\",\"additionalParameters\":{}}",
+          "credentialData": "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+        }
+      ],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "default-roles-tpma",
+        "GUEST",
+        "OWNER"
+      ],
+      "notBefore": 0,
+      "groups": [
+        "/palmetto-pearl"
+      ]
+    },
+    {
+      "id": "c8f24a3a-d120-4ade-9aef-90b5c3db8bd4",
+      "username": "brianevans99",
+      "firstName": "Brian",
+      "lastName": "Evans",
+      "email": "brianevans99@gmail.com",
+      "emailVerified": true,
+      "enabled": true,
+      "createdTimestamp": 1796948916763,
+      "totp": false,
+      "credentials": [
+        {
+          "id": "552717d1-0240-4a58-91f4-8b2aed5e4b1c",
+          "type": "password",
+          "userLabel": "My password",
+          "createdDate": 1796948939250,
+          "secretData": "{\"value\":\"V1xHC1Z04QWHTQxoURXBlWSswvog8Wu3sfQBgu7EyHM=\",\"salt\":\"1RFjkhRB5JhaucBcNJkkwQ==\",\"additionalParameters\":{}}",
+          "credentialData": "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+        }
+      ],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "ADMIN",
+        "default-roles-tpma"
+      ],
+      "notBefore": 0,
+      "groups": [
+        "/havenwood",
+        "/palmetto-pearl"
+      ]
+    },
+    {
+      "id": "48a78dbf-d1b4-4d12-8aae-06484e674c4e",
+      "username": "bridgett.smith",
+      "firstName": "Bridgett",
+      "lastName": "Smith",
+      "email": "bridgett.smith@email.com",
+      "emailVerified": true,
+      "enabled": true,
+      "createdTimestamp": 1796948388617,
+      "totp": false,
+      "credentials": [
+        {
+          "id": "c87612a3-ba26-4855-97c9-ae454e4f08bf",
+          "type": "password",
+          "userLabel": "My password",
+          "createdDate": 1796948399775,
+          "secretData": "{\"value\":\"qG9kc8x4ewneR0XWS1dMeWIc4+q+ocbk+Kak8rTP0cE=\",\"salt\":\"ZEyeSNzQPyZ2dld8u1H34A==\",\"additionalParameters\":{}}",
+          "credentialData": "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+        }
+      ],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "default-roles-tpma",
+        "GUEST",
+        "RESIDENT"
+      ],
+      "notBefore": 0,
+      "groups": [
+        "/havenwood",
+        "/palmetto-pearl"
+      ]
+    },
+    {
+      "id": "34d425d7-2be6-4d57-ab71-beed7e4918ae",
+      "username": "greta.valle",
+      "firstName": "Greta",
+      "lastName": "Valle",
+      "email": "greta.valle@email.com",
+      "emailVerified": true,
+      "enabled": true,
+      "createdTimestamp": 1796947213636,
+      "totp": false,
+      "credentials": [
+        {
+          "id": "4e96e48c-9301-48dd-be30-a017ba0a837c",
+          "type": "password",
+          "userLabel": "My password",
+          "createdDate": 1796948224255,
+          "secretData": "{\"value\":\"jCEsTP7BNkcV9XfjV4F8D6Z9U6ZBt3r6Xl68Rx7uudg=\",\"salt\":\"xvzQ4sOYEKrrbkMhDs5GJg==\",\"additionalParameters\":{}}",
+          "credentialData": "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+        }
+      ],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "default-roles-tpma",
+        "GUEST"
+      ],
+      "notBefore": 0,
+      "groups": [
+        "/palmetto-pearl"
+      ]
+    },
+    {
+      "id": "494af4e0-6e1d-477b-a702-0dc9a6c2b832",
+      "username": "hw-employee",
+      "firstName": "Jordan",
+      "lastName": "Cole",
+      "email": "hw-employee@tpma.local",
+      "emailVerified": false,
+      "enabled": true,
+      "createdTimestamp": 1797646778898,
+      "totp": false,
+      "credentials": [
+        {
+          "id": "1dc92c9f-a063-45f1-a8cf-5d59b5f8e9b1",
+          "type": "password",
+          "userLabel": "My password",
+          "createdDate": 1797646790386,
+          "secretData": "{\"value\":\"hU+HpA+CCfTa+Xdr2DxC91XfSsSFpSH/UdckwG5F9ig=\",\"salt\":\"XTdk5VUtWLYfRNoChcXrvQ==\",\"additionalParameters\":{}}",
+          "credentialData": "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+        }
+      ],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "EMPLOYEE",
+        "default-roles-tpma"
+      ],
+      "notBefore": 0,
+      "groups": [
+        "/havenwood"
+      ]
+    },
+    {
+      "id": "b3f3b851-c3f0-4226-af01-366a06b24598",
+      "username": "maya.lang",
+      "firstName": "Maya",
+      "lastName": "Lang",
+      "email": "maya.lang@email.com",
+      "emailVerified": true,
+      "enabled": true,
+      "createdTimestamp": 1796948789984,
+      "totp": false,
+      "credentials": [
+        {
+          "id": "f8cd3818-2f15-40f8-9a45-99dbc59ec488",
+          "type": "password",
+          "userLabel": "My password",
+          "createdDate": 1796948804696,
+          "secretData": "{\"value\":\"OeImkiVLM97Rarc894AWDGC33yeOMDoaZBFRBc4Qmm4=\",\"salt\":\"zyNlDbJ37ZOLCLHw5hducQ==\",\"additionalParameters\":{}}",
+          "credentialData": "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+        }
+      ],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "default-roles-tpma",
+        "MANAGER"
+      ],
+      "notBefore": 0,
+      "groups": [
+        "/palmetto-pearl"
+      ]
+    },
+    {
+      "id": "361b3e81-ded8-443a-b20e-27974cdd7362",
+      "username": "miles.trent",
+      "firstName": "Miles",
+      "lastName": "Trent",
+      "email": "miles.trent@email.com",
+      "emailVerified": true,
+      "enabled": true,
+      "createdTimestamp": 1796948458669,
+      "totp": false,
+      "credentials": [
+        {
+          "id": "202bb30d-1849-4e71-bcf5-a9469ebcec7c",
+          "type": "password",
+          "userLabel": "My password",
+          "createdDate": 1796948470532,
+          "secretData": "{\"value\":\"s3/M+RBA5gigYkRaaMcqI6uuW7RRwJ2IoSOI5NFKV6s=\",\"salt\":\"dvSe5PVt3AHTMsY+XVVPcw==\",\"additionalParameters\":{}}",
+          "credentialData": "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+        }
+      ],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "default-roles-tpma",
+        "OWNER",
+        "RESIDENT"
+      ],
+      "notBefore": 0,
+      "groups": [
+        "/havenwood",
+        "/palmetto-pearl"
+      ]
+    },
+    {
+      "id": "12d4c484-ab6c-4bbb-9f40-c183472df616",
+      "username": "nathan.brooks",
+      "firstName": "Nathan",
+      "lastName": "Brooks",
+      "email": "nathan.brooks@email.com",
+      "emailVerified": true,
+      "enabled": true,
+      "createdTimestamp": 1796949241466,
+      "totp": false,
+      "credentials": [
+        {
+          "id": "d603702e-7bee-44a3-a93d-bfceaa648828",
+          "type": "password",
+          "userLabel": "My password",
+          "createdDate": 1796949261983,
+          "secretData": "{\"value\":\"PMMbOnKx+sK2JZS7Ot+TsjCEtCg8b2MDWFB7Zm5Ns0I=\",\"salt\":\"XE3HgJ9uc0W3ru/kFWrrog==\",\"additionalParameters\":{}}",
+          "credentialData": "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+        }
+      ],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "default-roles-tpma",
+        "MANAGER"
+      ],
+      "notBefore": 0,
+      "groups": [
+        "/havenwood"
+      ]
+    },
+    {
+      "id": "9390f3ce-be95-4fb3-a0c7-eced63afb60c",
+      "username": "olivia.ward",
+      "firstName": "Olivia",
+      "lastName": "Ward",
+      "email": "olivia.ward@email.com",
+      "emailVerified": true,
+      "enabled": true,
+      "createdTimestamp": 1796948648290,
+      "totp": false,
+      "credentials": [
+        {
+          "id": "9fff165d-26c2-4d09-b764-b22a8fc7fba0",
+          "type": "password",
+          "userLabel": "My password",
+          "createdDate": 1796948661188,
+          "secretData": "{\"value\":\"LhLJggRBa/wa2ZnlpU19rL4nxcu+cjOJYnQ2NfKs4dE=\",\"salt\":\"M9Swg9oIlIfYzvsXmFZeCQ==\",\"additionalParameters\":{}}",
+          "credentialData": "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+        }
+      ],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "default-roles-tpma",
+        "OWNER"
+      ],
+      "notBefore": 0,
+      "groups": [
+        "/palmetto-pearl"
+      ]
+    },
+    {
+      "id": "c338c5ff-c906-4cc0-9f7b-72885afee0e4",
+      "username": "owen.park",
+      "firstName": "Owen",
+      "lastName": "Park",
+      "email": "owen.park@email.com",
+      "emailVerified": true,
+      "enabled": true,
+      "createdTimestamp": 1796948701166,
+      "totp": false,
+      "credentials": [
+        {
+          "id": "c99b7460-9b5e-4613-9592-aff5e91647e4",
+          "type": "password",
+          "userLabel": "My password",
+          "createdDate": 1796948713401,
+          "secretData": "{\"value\":\"NLU9T2gvREFlLFLRAeeM0/wrx8jDpEvKJAApzF0r+60=\",\"salt\":\"mr7Ls0ojeUSJsrxs1nnzEQ==\",\"additionalParameters\":{}}",
+          "credentialData": "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+        }
+      ],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "default-roles-tpma",
+        "OWNER"
+      ],
+      "notBefore": 0,
+      "groups": [
+        "/havenwood",
+        "/palmetto-pearl"
+      ]
+    },
+    {
+      "id": "6c736dee-e572-4ff3-b244-297b472ab09e",
+      "username": "pp-employee",
+      "firstName": "Sam",
+      "lastName": "Smith",
+      "email": "pp-employee@tpma.local",
+      "emailVerified": false,
+      "enabled": true,
+      "createdTimestamp": 1797646549145,
+      "totp": false,
+      "credentials": [
+        {
+          "id": "dee6c0c3-376a-48f7-8bba-00805ab18d77",
+          "type": "password",
+          "userLabel": "My password",
+          "createdDate": 1797646674714,
+          "secretData": "{\"value\":\"XIeX4+j9EiquIeeTeM2HakEuC07jUloYUZ7hvAJLmeE=\",\"salt\":\"6mTvmaQT9Wd6b1UYUx09vQ==\",\"additionalParameters\":{}}",
+          "credentialData": "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+        }
+      ],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "EMPLOYEE",
+        "default-roles-tpma"
+      ],
+      "notBefore": 0,
+      "groups": [
+        "/palmetto-pearl"
+      ]
+    },
+    {
+      "id": "698f0142-523e-4a1a-bc46-230fa7f70af4",
+      "username": "raymond.stokes",
+      "firstName": "Raymond",
+      "lastName": "Stokes",
+      "email": "raymond.stokes@email.com",
+      "emailVerified": true,
+      "enabled": true,
+      "createdTimestamp": 1796948300956,
+      "totp": false,
+      "credentials": [
+        {
+          "id": "c3ac83de-e13d-4829-b7e4-4eb6edac4e9b",
+          "type": "password",
+          "userLabel": "My password",
+          "createdDate": 1796948314768,
+          "secretData": "{\"value\":\"zdF6DW8Ilf292sJDIsaG6LJkKqviU9Xb/zlFkuZKOSE=\",\"salt\":\"XliXZ+TjEgpXS2HIY4uoaQ==\",\"additionalParameters\":{}}",
+          "credentialData": "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+        }
+      ],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "default-roles-tpma",
+        "RESIDENT"
+      ],
+      "notBefore": 0,
+      "groups": [
+        "/havenwood"
+      ]
+    },
+    {
+      "id": "b24dc7f2-5ec4-4128-9121-dd43b40d8510",
+      "username": "service-account-tpma-api-admin",
+      "emailVerified": false,
+      "enabled": true,
+      "createdTimestamp": 1797469946320,
+      "totp": false,
+      "serviceAccountClientId": "tpma-api-admin",
+      "credentials": [],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "default-roles-tpma"
+      ],
+      "clientRoles": {
+        "realm-management": [
+          "view-users",
+          "query-groups",
+          "manage-users",
+          "view-realm"
+        ]
+      },
+      "notBefore": 0,
+      "groups": []
+    },
+    {
+      "id": "e7d9262a-005c-427c-b2a9-a0a99d8d2d2d",
+      "username": "test.guest",
+      "firstName": "Test",
+      "lastName": "Guess",
+      "email": "test.guest@email.com",
+      "emailVerified": false,
+      "enabled": true,
+      "createdTimestamp": 1797471186710,
+      "totp": false,
+      "credentials": [
+        {
+          "id": "6b68824e-65ff-4abe-b25b-eb45c9d05a78",
+          "type": "password",
+          "userLabel": "My password",
+          "createdDate": 1797472274475,
+          "secretData": "{\"value\":\"sypDax3lYLeraPV9B8r0B3eyUdPL7g4bV+acSfG647A=\",\"salt\":\"1SmmlAXF5XttZQrIxowr1Q==\",\"additionalParameters\":{}}",
+          "credentialData": "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+        }
+      ],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "default-roles-tpma",
+        "GUEST"
+      ],
+      "notBefore": 0,
+      "groups": [
+        "/palmetto-pearl"
+      ]
+    },
+    {
+      "id": "0e2f1652-31e6-4d93-b92a-da9dbdcfbc9d",
+      "username": "test.guest.2",
+      "firstName": "Test",
+      "lastName": "Guest 2",
+      "email": "test.guest.2@email.com",
+      "emailVerified": false,
+      "enabled": true,
+      "createdTimestamp": 1797475132365,
+      "totp": false,
+      "credentials": [
+        {
+          "id": "057b4505-28c1-426f-abb3-7bfe9a3ebc82",
+          "type": "password",
+          "createdDate": 1797475132401,
+          "secretData": "{\"value\":\"iYsxcl0LiYS78w5exNk2FfjOc3pnH8K1y95N910zPBs=\",\"salt\":\"GaiEQL5V6uyTVNLug1kuaA==\",\"additionalParameters\":{}}",
+          "credentialData": "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+        }
+      ],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "default-roles-tpma",
+        "GUEST"
+      ],
+      "notBefore": 0,
+      "groups": [
+        "/palmetto-pearl"
+      ]
+    },
+    {
+      "id": "55c0c838-ec7c-440f-abad-0c07a7a17df0",
+      "username": "test.guest.3",
+      "firstName": "Test",
+      "lastName": "Guest 3",
+      "email": "test.guest.3@email.com",
+      "emailVerified": false,
+      "enabled": true,
+      "createdTimestamp": 1797476083980,
+      "totp": false,
+      "credentials": [
+        {
+          "id": "cd5d4ece-3243-4b27-91ee-06f4779599aa",
+          "type": "password",
+          "createdDate": 1797476084011,
+          "secretData": "{\"value\":\"0BTiN0E03al1mD6VELxSShekdOLUsibCi5Zm4C4Tjuo=\",\"salt\":\"CRW2gOfth2lPqP4vN68Qqg==\",\"additionalParameters\":{}}",
+          "credentialData": "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+        }
+      ],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "default-roles-tpma",
+        "GUEST"
+      ],
+      "notBefore": 0,
+      "groups": [
+        "/palmetto-pearl"
+      ]
+    }
+  ],
   "scopeMappings": [
     {
       "clientScope": "offline_access",
@@ -1006,7 +1536,7 @@
         "id.token.as.detached.signature": "false",
         "client.introspection.response.allow.jwt.claim.enabled": "false",
         "standard.token.exchange.enabled": "false",
-        "login_theme": "keycloak.v2",
+        "login_theme": "tpma-admin",
         "standard.token.exchange.allowTokenExpirationAfterSubjectTokenExpiration": "false",
         "client.use.lightweight.access.token.enabled": "false",
         "request.object.required": "not required",
@@ -1024,9 +1554,9 @@
       "defaultClientScopes": [
         "web-origins",
         "acr",
-        "tpma-api-audience",
         "profile",
         "roles",
+        "tpma-api-audience",
         "tpma-org",
         "basic",
         "email"
@@ -1083,6 +1613,67 @@
       "defaultClientScopes": [
         "web-origins",
         "acr",
+        "profile",
+        "roles",
+        "basic",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access",
+        "organization",
+        "microprofile-jwt"
+      ]
+    },
+    {
+      "id": "572a959c-cdc2-499a-b5ff-83c921a2b679",
+      "clientId": "tpma-api-admin",
+      "name": "",
+      "description": "",
+      "rootUrl": "",
+      "adminUrl": "",
+      "baseUrl": "",
+      "surrogateAuthRequired": false,
+      "enabled": true,
+      "alwaysDisplayInConsole": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${TPMA_API_ADMIN_CLIENT_SECRET}",
+      "redirectUris": [
+        "/*"
+      ],
+      "webOrigins": [
+        "/*"
+      ],
+      "notBefore": 0,
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "publicClient": false,
+      "frontchannelLogout": true,
+      "protocol": "openid-connect",
+      "attributes": {
+        "realm_client": "false",
+        "oidc.ciba.grant.enabled": "false",
+        "client.secret.creation.time": "1797469946",
+        "backchannel.logout.session.required": "true",
+        "standard.token.exchange.enabled": "false",
+        "oauth2.jwt.authorization.grant.enabled": "false",
+        "oauth2.device.authorization.grant.enabled": "false",
+        "backchannel.logout.revoke.offline.tokens": "false",
+        "dpop.bound.access.tokens": "false"
+      },
+      "authenticationFlowBindingOverrides": {},
+      "fullScopeAllowed": true,
+      "nodeReRegistrationTimeout": -1,
+      "defaultClientScopes": [
+        "web-origins",
+        "service_account",
+        "acr",
+        "kc-admin-api",
         "profile",
         "roles",
         "basic",
@@ -1160,9 +1751,9 @@
       "defaultClientScopes": [
         "web-origins",
         "acr",
-        "tpma-api-audience",
         "profile",
         "roles",
+        "tpma-api-audience",
         "tpma-org",
         "basic",
         "email"
@@ -1215,7 +1806,6 @@
             "full.path": "false",
             "introspection.token.claim": "true",
             "userinfo.token.claim": "true",
-            "multivalued": "true",
             "id.token.claim": "true",
             "lightweight.claim": "false",
             "access.token.claim": "true",
@@ -2137,58 +2727,6 @@
           ]
         }
       }
-    ],
-    "org.keycloak.keys.KeyProvider": [
-      {
-        "id": "699f3534-6ccd-410e-8baf-6c7a4f88777a",
-        "name": "hmac-generated-hs512",
-        "providerId": "hmac-generated",
-        "subComponents": {},
-        "config": {
-          "priority": [
-            "100"
-          ],
-          "algorithm": [
-            "HS512"
-          ]
-        }
-      },
-      {
-        "id": "b13439a2-a494-45e9-a094-091ed0666ef2",
-        "name": "rsa-enc-generated",
-        "providerId": "rsa-enc-generated",
-        "subComponents": {},
-        "config": {
-          "priority": [
-            "100"
-          ],
-          "algorithm": [
-            "RSA-OAEP"
-          ]
-        }
-      },
-      {
-        "id": "854e5732-943b-4dcb-a8a2-49deb773c282",
-        "name": "rsa-generated",
-        "providerId": "rsa-generated",
-        "subComponents": {},
-        "config": {
-          "priority": [
-            "100"
-          ]
-        }
-      },
-      {
-        "id": "1dca48a7-17a6-42ce-a411-46760c194e6a",
-        "name": "aes-generated",
-        "providerId": "aes-generated",
-        "subComponents": {},
-        "config": {
-          "priority": [
-            "100"
-          ]
-        }
-      }
     ]
   },
   "internationalizationEnabled": false,
@@ -3084,8 +3622,8 @@
       "id": "539ae0dc-9b9b-4d4c-a681-9d8d70cbebbc",
       "alias": "no-customer-access",
       "config": {
-        "condUserRole": "tpma-customer-host.access",
-        "negate": "true"
+        "condUserRole": "tpma-admin-host.access",
+        "negate": "false"
       }
     },
     {
@@ -3233,13 +3771,18 @@
   "firstBrokerLoginFlow": "first broker login",
   "attributes": {
     "cibaBackchannelTokenDeliveryMode": "poll",
-    "cibaExpiresIn": "120",
     "cibaAuthRequestedUserHint": "login_hint",
-    "oauth2DeviceCodeLifespan": "600",
     "oauth2DevicePollingInterval": "5",
-    "parRequestUriLifespan": "60",
+    "clientOfflineSessionMaxLifespan": "0",
+    "clientSessionIdleTimeout": "0",
+    "clientOfflineSessionIdleTimeout": "0",
     "cibaInterval": "5",
-    "realmReusableOtpCode": "false"
+    "realmReusableOtpCode": "false",
+    "cibaExpiresIn": "120",
+    "oauth2DeviceCodeLifespan": "600",
+    "parRequestUriLifespan": "60",
+    "clientSessionMaxLifespan": "0",
+    "scimApiEnabled": "false"
   },
   "keycloakVersion": "26.8.2",
   "userManagedAccessAllowed": false,
