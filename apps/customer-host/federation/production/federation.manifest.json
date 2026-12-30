@@ -1,0 +1,5 @@
+{
+  "property-catalog": "https://tpma-property-catalog.pages.dev/remoteEntry.json",
+  "account-portal": "https://tpma-account-portal.pages.dev/remoteEntry.json",
+  "short-term-booking": "https://tpma-short-term-booking.pages.dev/remoteEntry.json"
+}
