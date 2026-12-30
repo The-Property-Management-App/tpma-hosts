@@ -96,7 +96,25 @@
               "maximumError": "8kb"
             }
           ],
-          "outputHashing": "all"
+          "outputHashing": "all",
+          "fileReplacements": [
+            {
+              "replace": "apps/admin-host/src/environments/environment.ts",
+              "with": "apps/admin-host/src/environments/environment.prod.ts"
+            }
+          ],
+          "assets": [
+            {
+              "glob": "**/*",
+              "input": "apps/admin-host/public",
+              "ignore": ["federation.manifest.json"]
+            },
+            {
+              "glob": "federation.manifest.json",
+              "input": "apps/admin-host/federation/production",
+              "output": "."
+            }
+          ]
         },
         "development": {
           "optimization": false,
