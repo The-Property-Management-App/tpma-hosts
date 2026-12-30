@@ -1,0 +1,4 @@
+h2-backup/
+.env
+realm/tpma-users-*.json
+.env.prod
