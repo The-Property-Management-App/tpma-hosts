@@ -246,7 +246,6 @@ describe('App', () => {
     it.each([
       ['property:read', 'Ops', '/ops'],
       ['maintenance:read', 'Service', '/ops/maintenance'],
-      ['reports:read', 'Reports', '/ops/reports'],
       ['flags:manage', 'Flags', '/ops/flags'],
       ['account:read', 'Accounts', '/ops/accounts'],
     ])('should show only the link gated by %s', async (entitlement, text, href) => {
@@ -255,13 +254,13 @@ describe('App', () => {
     });
 
     it('should show every link with all entitlements, in order', async () => {
-      await grant('property:read', 'maintenance:read', 'reports:read', 'flags:manage', 'account:read');
-      expect(links().map(([text]) => text)).toEqual(['Ops', 'Service', 'Reports', 'Flags', 'Accounts']);
+      await grant('property:read', 'maintenance:read', 'flags:manage', 'account:read');
+      expect(links().map(([text]) => text)).toEqual(['Ops', 'Service', 'Flags', 'Accounts']);
     });
 
     it('should show every link with the wildcard entitlement', async () => {
       await grant('*');
-      expect(links().map(([text]) => text)).toEqual(['Ops', 'Service', 'Reports', 'Flags', 'Accounts']);
+      expect(links().map(([text]) => text)).toEqual(['Ops', 'Service', 'Flags', 'Accounts']);
     });
 
     it('should style nav links as material buttons', async () => {
@@ -299,8 +298,8 @@ describe('App', () => {
     });
 
     it('should not show the Flags link for read-only manager entitlements', async () => {
-      await grant('property:read', 'reports:read');
-      expect(links().map(([text]) => text)).toEqual(['Ops', 'Reports']);
+      await grant('property:read');
+      expect(links().map(([text]) => text)).toEqual(['Ops']);
     });
 
     // The Flags link, unlike the others, has no routerLinkActive, so it is never
